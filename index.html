@@ -355,6 +355,56 @@
             <span class="env-preview-tag">WASD / Arrows Move &middot; Shift Run &middot; Space / Click Interact</span>
           </div>
 
+          <!-- Objective Tracking Panel (Phase 10) -->
+          <aside id="objective-panel" class="objective-panel" aria-label="Level objectives">
+            <div class="obj-header">
+              <div>
+                <p id="obj-mission-title" class="comp-eyebrow">The Awakening</p>
+                <span id="obj-progress-text" class="obj-progress-text">0% Complete</span>
+              </div>
+              <button id="btn-toggle-objectives" class="comp-close-btn" type="button" aria-label="Toggle objectives panel">&minus;</button>
+            </div>
+            <div class="obj-progress-bar">
+              <div id="obj-progress-fill" class="obj-progress-fill"></div>
+            </div>
+            <ul id="obj-list" class="obj-list"></ul>
+          </aside>
+
+          <!-- Level Completion / Final Game Completion Overlay (Phase 10) -->
+          <div id="level-complete-modal" class="level-complete-modal is-hidden" role="dialog" aria-modal="true" aria-labelledby="complete-title" hidden>
+            <div class="modal-card modal-narrow complete-card">
+              <p id="complete-eyebrow" class="eyebrow-sm">Chamber Synchronized</p>
+              <h2 id="complete-title" class="modal-title">LEVEL COMPLETE</h2>
+              <p id="complete-level-name" class="session-level-title">LEVEL 01 – THE AWAKENING</p>
+              <dl class="complete-stats">
+                <div class="comp-stat">
+                  <dt class="comp-label">Objectives</dt>
+                  <dd id="stat-objectives" class="comp-value">2 / 2</dd>
+                </div>
+                <div class="comp-stat">
+                  <dt class="comp-label">Latches Active</dt>
+                  <dd id="stat-latches" class="comp-value comp-gold">3</dd>
+                </div>
+                <div class="comp-stat">
+                  <dt class="comp-label">Time</dt>
+                  <dd id="stat-time" class="comp-value">0s</dd>
+                </div>
+                <div class="comp-stat">
+                  <dt class="comp-label">Completion</dt>
+                  <dd id="stat-percent" class="comp-value comp-gold">100%</dd>
+                </div>
+              </dl>
+              <div class="session-actions">
+                <button id="btn-next-level" class="menu-btn menu-btn-primary session-btn" type="button">
+                  <span class="menu-btn-label">NEXT LEVEL</span>
+                </button>
+                <button id="btn-complete-menu" class="menu-btn menu-btn-secondary session-btn" type="button">
+                  <span class="menu-btn-label">RETURN TO MENU</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
           <!-- Bimetallic Component Control Panel (Phase 6) -->
           <aside id="component-panel" class="component-panel is-hidden" aria-label="Bimetallic component control panel" hidden>
             <header class="comp-header">
@@ -448,7 +498,7 @@
 
       <!-- Bottom Telemetry / Version Footer -->
       <footer class="bottom-bar" role="contentinfo">
-        <span class="footer-note">v0.9.0 &middot; Phase 09 Build</span>
+        <span class="footer-note">v1.0.0 &middot; Phase 10 Build</span>
         <span id="viewport-readout" class="footer-note footer-mono">Canvas -- &times; --</span>
       </footer>
     </div>
@@ -470,6 +520,7 @@
   <script src="js/lighting.js"></script>
   <script src="js/bimetallicNetwork.js"></script>
   <script src="js/circuitLatch.js"></script>
+  <script src="js/objectives.js"></script>
   <script src="js/environment.js"></script>
   <script src="js/renderer.js"></script>
   <script src="js/main.js"></script>

@@ -9,6 +9,7 @@
   const Lighting = namespace.Lighting;
   const BimetallicNetwork = namespace.BimetallicNetwork;
   const CircuitLatch = namespace.CircuitLatch;
+  const Objectives = namespace.Objectives;
   const Player = namespace.Player;
   const GameState = namespace.GameState;
   const Input = namespace.Input;
@@ -28,6 +29,8 @@
   let unsubscribeState = null;
   let activeNetwork = null;
   let selectedComponentId = null;
+  let levelElapsedSeconds = 0;
+  let levelCompletionShown = false;
 
   const SVG_NS = 'http://www.w3.org/2000/svg';
 
@@ -154,6 +157,24 @@
     dom.latchStatusBadge = Utils.getElement('latch-status-badge');
     dom.latchReqText = Utils.getElement('latch-req-text');
     dom.btnActivateLatch = Utils.getElement('btn-activate-latch');
+
+    // Phase 10 Objective Panel & Level Completion Modal
+    dom.objPanel = Utils.getElement('objective-panel');
+    dom.objMissionTitle = Utils.getElement('obj-mission-title');
+    dom.objProgressText = Utils.getElement('obj-progress-text');
+    dom.objProgressFill = Utils.getElement('obj-progress-fill');
+    dom.objList = Utils.getElement('obj-list');
+    dom.btnToggleObjectives = Utils.getElement('btn-toggle-objectives');
+    dom.completeModal = Utils.getElement('level-complete-modal');
+    dom.completeEyebrow = Utils.getElement('complete-eyebrow');
+    dom.completeTitle = Utils.getElement('complete-title');
+    dom.completeLevelName = Utils.getElement('complete-level-name');
+    dom.statObjectives = Utils.getElement('stat-objectives');
+    dom.statLatches = Utils.getElement('stat-latches');
+    dom.statTime = Utils.getElement('stat-time');
+    dom.statPercent = Utils.getElement('stat-percent');
+    dom.btnNextLevel = Utils.getElement('btn-next-level');
+    dom.btnCompleteMenu = Utils.getElement('btn-complete-menu');
 
     // Feedback / footer
     dom.toastMessage = Utils.getElement('toast-message');
@@ -351,8 +372,10 @@
 
         const badge = card.querySelector('.level-badge');
         if (badge) {
-          badge.classList.toggle('is-unlocked', unlocked);
-          badge.textContent = unlocked ? 'Unlocked' : 'Locked';
+          const completed = GameState.isLevelCompleted(levelNum);
+          badge.classList.toggle('is-completed', completed);
+          badge.classList.toggle('is-unlocked', unlocked && !completed);
+          badge.textContent = completed ? 'Completed' : unlocked ? 'Unlocked' : 'Locked';
         }
       });
     }
@@ -447,6 +470,11 @@
       if (CircuitLatch && activeNetwork) {
         activeNetwork.latches = CircuitLatch.buildLatchesForNetwork(activeNetwork, levelNumber);
       }
+      if (Objectives && activeNetwork) {
+        activeNetwork.objectives = Objectives.initializeLevelObjectives(levelNumber, activeNetwork);
+      }
+      levelElapsedSeconds = 0;
+      levelCompletionShown = false;
       selectedComponentId = null;
     }
     return activeNetwork;
@@ -824,6 +852,35 @@
       });
     }
 
+    if (dom.btnToggleObjectives && dom.objPanel) {
+      dom.btnToggleObjectives.addEventListener('click', function () {
+        const collapsed = dom.objPanel.classList.toggle('is-collapsed');
+        dom.btnToggleObjectives.textContent = collapsed ? '+' : '−';
+      });
+    }
+
+    if (dom.btnNextLevel) {
+      dom.btnNextLevel.addEventListener('click', function () {
+        setPanelVisible(dom.completeModal, false);
+        const cur = GameState.getSnapshot().selectedLevel;
+        if (cur < Levels.getLevelCount()) {
+          GameState.selectLevel(cur + 1);
+          activeNetwork = null;
+          ensureNetworkForLevel(cur + 1);
+          syncObjectivesPanel();
+        } else {
+          GameState.setMode(modes.MAIN_MENU);
+        }
+      });
+    }
+
+    if (dom.btnCompleteMenu) {
+      dom.btnCompleteMenu.addEventListener('click', function () {
+        setPanelVisible(dom.completeModal, false);
+        GameState.setMode(modes.MAIN_MENU);
+      });
+    }
+
     // Settings toggles
     if (dom.toggleSound) {
       dom.toggleSound.addEventListener('click', function () {
@@ -878,6 +935,73 @@
       playerSnapshot.y,
       Config.PLAYER_DEFAULTS.interactRadius
     );
+  }
+
+  function syncObjectivesPanel() {
+    if (!Objectives || !activeNetwork || !Array.isArray(activeNetwork.objectives)) return;
+    const status = Objectives.getLevelCompletionStatus(
+      activeNetwork.objectives,
+      activeNetwork,
+      activeNetwork.latches
+    );
+
+    if (dom.objMissionTitle) {
+      dom.objMissionTitle.textContent = Objectives.getMissionTitle(activeNetwork.levelNumber);
+    }
+    if (dom.objProgressText) {
+      dom.objProgressText.textContent = status.percent + '% Complete (' + status.completedCount + '/' + status.totalCount + ')';
+    }
+    if (dom.objProgressFill) {
+      dom.objProgressFill.style.width = status.percent + '%';
+    }
+    if (dom.objList) {
+      const frag = document.createDocumentFragment();
+      activeNetwork.objectives.forEach(function (obj) {
+        const li = document.createElement('li');
+        li.className = 'obj-item' + (obj.completed ? ' is-done' : '');
+
+        const check = document.createElement('span');
+        check.className = 'obj-check';
+        check.textContent = obj.completed ? '✓' : '';
+
+        const text = document.createElement('span');
+        text.textContent = obj.title + ' (' + obj.progress + '/' + obj.required + ')';
+
+        li.appendChild(check);
+        li.appendChild(text);
+        frag.appendChild(li);
+      });
+      dom.objList.innerHTML = '';
+      dom.objList.appendChild(frag);
+    }
+
+    if (status.levelComplete && !levelCompletionShown) {
+      levelCompletionShown = true;
+      const lvl = activeNetwork.levelNumber;
+      const stats = {
+        objectivesCompleted: status.completedCount,
+        totalObjectives: status.totalCount,
+        latchesActivated: (activeNetwork.latches || []).filter(function (l) { return l.status === 'ACTIVATED'; }).length,
+        timeSeconds: Math.round(levelElapsedSeconds),
+        percent: status.percent
+      };
+      GameState.completeLevel(lvl, stats);
+
+      const levelInfo = Levels.getLevelByNumber(lvl);
+      const isFinal = lvl >= Levels.getLevelCount();
+      if (dom.completeEyebrow) dom.completeEyebrow.textContent = isFinal ? 'Observatory Restored' : 'Chamber Synchronized';
+      if (dom.completeTitle) dom.completeTitle.textContent = isFinal ? 'GAME COMPLETE' : 'LEVEL COMPLETE';
+      if (dom.completeLevelName && levelInfo) dom.completeLevelName.textContent = levelInfo.code + ' – ' + levelInfo.title;
+      if (dom.statObjectives) dom.statObjectives.textContent = stats.objectivesCompleted + ' / ' + stats.totalObjectives;
+      if (dom.statLatches) dom.statLatches.textContent = String(stats.latchesActivated);
+      if (dom.statTime) dom.statTime.textContent = stats.timeSeconds + 's';
+      if (dom.statPercent) dom.statPercent.textContent = stats.percent + '%';
+      if (dom.btnNextLevel) {
+        const lbl = dom.btnNextLevel.querySelector('.menu-btn-label');
+        if (lbl) lbl.textContent = isFinal ? 'FINISH' : 'NEXT LEVEL';
+      }
+      setPanelVisible(dom.completeModal, true);
+    }
   }
 
   function renderCurrentFrame() {
@@ -961,6 +1085,11 @@
                   showToast(latch.name + ' Activated!');
                 }
               }
+            }
+            if (Objectives && Array.isArray(net.objectives)) {
+              levelElapsedSeconds += deltaSeconds;
+              Objectives.updateObjectiveProgress(net.objectives, net, net.latches);
+              syncObjectivesPanel();
             }
             if (selectedComponentId) {
               syncComponentPanel();

@@ -1485,6 +1485,133 @@ kbd {
   color: var(--color-muted-grey);
 }
 
+/* Phase 10 Objective Tracking Panel & Level Completion Overlay */
+.objective-panel {
+  position: absolute;
+  left: 0;
+  top: 56px;
+  width: min(268px, calc(100% - 1rem));
+  padding: 0.78rem 0.92rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: rgba(11, 16, 32, 0.82);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: var(--shadow-panel);
+  pointer-events: auto;
+  transition: opacity var(--t-fast), transform var(--t-fast);
+}
+
+.objective-panel.is-collapsed .obj-progress-bar,
+.objective-panel.is-collapsed .obj-list {
+  display: none;
+}
+
+.obj-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.obj-progress-text {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: var(--color-muted-grey);
+}
+
+.obj-progress-bar {
+  height: 5px;
+  margin: 0.55rem 0 0.65rem;
+  border-radius: var(--radius-pill);
+  background: rgba(33, 22, 56, 0.88);
+  overflow: hidden;
+}
+
+.obj-progress-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(90deg, #8E5EC4 0%, #F5C76A 100%);
+  transition: width 240ms var(--ease-out);
+}
+
+.obj-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.obj-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  font-size: 0.72rem;
+  line-height: 1.35;
+  color: var(--color-soft-white);
+}
+
+.obj-item.is-done {
+  color: var(--color-gold);
+}
+
+.obj-check {
+  flex-shrink: 0;
+  width: 14px;
+  height: 14px;
+  margin-top: 1px;
+  border-radius: 50%;
+  border: 1.5px solid var(--color-muted-grey);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.55rem;
+}
+
+.obj-item.is-done .obj-check {
+  border-color: var(--color-gold);
+  background: rgba(245, 199, 106, 0.22);
+  color: var(--color-gold);
+}
+
+.level-complete-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 15;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-4);
+  background: rgba(7, 10, 22, 0.74);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  pointer-events: auto;
+}
+
+.complete-card {
+  text-align: center;
+}
+
+.complete-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.6rem;
+  margin: 1.25rem 0;
+}
+
+.complete-stats dd {
+  margin: 0;
+}
+
+.level-badge.is-completed {
+  border-color: var(--color-gold);
+  background: rgba(245, 199, 106, 0.22);
+  color: var(--color-gold);
+}
+
 .toast-message {
   position: absolute;
   bottom: var(--space-3);

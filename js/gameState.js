@@ -53,9 +53,18 @@
     const unlockedCount = Levels.isValidLevelNumber(saved.unlockedLevels)
       ? saved.unlockedLevels
       : 1;
+    const completedLevels = Array.isArray(saved.completedLevels)
+      ? saved.completedLevels.filter(function (n) { return Levels.isValidLevelNumber(n); })
+      : [];
+    const levelStats = (saved.levelStats && typeof saved.levelStats === 'object')
+      ? saved.levelStats
+      : {};
     return {
       currentLevel: levelNumber,
       unlockedLevels: unlockedCount,
+      completedLevels,
+      levelStats,
+      gameCompleted: Boolean(saved.gameCompleted),
       startedAt: typeof saved.startedAt === 'string' ? saved.startedAt : new Date().toISOString()
     };
   }
@@ -158,6 +167,9 @@
     const freshSave = {
       currentLevel: 1,
       unlockedLevels: 1,
+      completedLevels: [],
+      levelStats: {},
+      gameCompleted: false,
       startedAt: new Date().toISOString()
     };
     state.saveData = freshSave;
@@ -166,6 +178,43 @@
     writeStorage(Config.STORAGE_KEYS.saveData, freshSave);
     state.mode = Config.MODES.SESSION_READY;
     notify('newGame');
+    return true;
+  }
+
+  function isLevelCompleted(levelNumber) {
+    if (!state.saveData || !Array.isArray(state.saveData.completedLevels)) return false;
+    return state.saveData.completedLevels.includes(levelNumber);
+  }
+
+  function completeLevel(levelNumber, stats) {
+    if (!Levels.isValidLevelNumber(levelNumber)) return false;
+    if (!state.saveData) {
+      state.saveData = {
+        currentLevel: levelNumber,
+        unlockedLevels: levelNumber,
+        completedLevels: [],
+        levelStats: {},
+        gameCompleted: false,
+        startedAt: new Date().toISOString()
+      };
+    }
+    if (!Array.isArray(state.saveData.completedLevels)) {
+      state.saveData.completedLevels = [];
+    }
+    if (!state.saveData.completedLevels.includes(levelNumber)) {
+      state.saveData.completedLevels.push(levelNumber);
+    }
+    if (stats && typeof stats === 'object') {
+      state.saveData.levelStats[String(levelNumber)] = { ...stats };
+    }
+    const nextLevel = Math.min(Levels.getLevelCount(), levelNumber + 1);
+    state.saveData.unlockedLevels = Math.max(state.saveData.unlockedLevels || 1, nextLevel);
+    state.saveData.currentLevel = nextLevel;
+    if (levelNumber === Levels.getLevelCount()) {
+      state.saveData.gameCompleted = true;
+    }
+    writeStorage(Config.STORAGE_KEYS.saveData, state.saveData);
+    notify('levelCompleted');
     return true;
   }
 
@@ -278,6 +327,8 @@
     setMode,
     startNewGame,
     continueGame,
+    completeLevel,
+    isLevelCompleted,
     hasSaveData,
     isLevelUnlocked,
     updateSetting,

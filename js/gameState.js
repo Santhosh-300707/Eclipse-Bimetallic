@@ -43,7 +43,9 @@
       animationsEnabled: typeof saved.animationsEnabled === 'boolean' ? saved.animationsEnabled : defaults.animationsEnabled,
       musicVolume: Utils.isFiniteNumber(saved.musicVolume) ? Utils.clamp(saved.musicVolume, 0, 1) : defaults.musicVolume,
       soundVolume: Utils.isFiniteNumber(saved.soundVolume) ? Utils.clamp(saved.soundVolume, 0, 1) : defaults.soundVolume,
-      muted: typeof saved.muted === 'boolean' ? saved.muted : defaults.muted
+      muted: typeof saved.muted === 'boolean' ? saved.muted : defaults.muted,
+      effectsQuality: ['high', 'medium', 'low'].indexOf(saved.effectsQuality) !== -1 ? saved.effectsQuality : defaults.effectsQuality,
+      reducedMotion: typeof saved.reducedMotion === 'boolean' ? saved.reducedMotion : defaults.reducedMotion
     };
   }
 
@@ -236,9 +238,14 @@
     if (!VALID_SETTINGS.has(key)) {
       return false;
     }
-    const normalized = typeof Config.DEFAULT_SETTINGS[key] === 'number'
-      ? Utils.clamp(Number(value), 0, 1)
-      : Boolean(value);
+    let normalized;
+    if (typeof Config.DEFAULT_SETTINGS[key] === 'number') {
+      normalized = Utils.clamp(Number(value), 0, 1);
+    } else if (typeof Config.DEFAULT_SETTINGS[key] === 'string') {
+      normalized = String(value);
+    } else {
+      normalized = Boolean(value);
+    }
     if (state.settings[key] === normalized) {
       return false;
     }

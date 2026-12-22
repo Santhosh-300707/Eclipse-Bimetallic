@@ -11,8 +11,8 @@
   const Config = Utils.deepFreeze({
     TITLE: 'UMBRA – PENUMBRA',
     SUBTITLE: 'BIMETALLIC NETWORK',
-    VERSION: '1.3.0',
-    PHASE: 13,
+    VERSION: '1.4.0',
+    PHASE: 14,
     TOTAL_LEVELS: 5,
 
     CANVAS: {
@@ -40,7 +40,9 @@
       animationsEnabled: true,
       musicVolume: 0.45,
       soundVolume: 0.65,
-      muted: false
+      muted: false,
+      effectsQuality: 'high',
+      reducedMotion: false
     },
 
     COLORS: {

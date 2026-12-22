@@ -181,6 +181,31 @@
   .bottom-bar {
     font-size: 0.62rem;
   }
+
+  .env-top-strip {
+    justify-content: space-between;
+    gap: var(--space-2);
+  }
+
+  .env-title-pill {
+    order: 3;
+    width: 100%;
+    justify-content: center;
+    padding: 0.34rem 0.75rem;
+  }
+
+  .env-sub {
+    display: none;
+  }
+
+  .env-bottom-strip {
+    justify-content: center;
+    gap: var(--space-2);
+  }
+
+  .env-preview-tag {
+    display: none;
+  }
 }
 
 /* Very Narrow Phones */

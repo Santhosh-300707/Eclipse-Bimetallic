@@ -121,7 +121,12 @@
           <div id="level-detail" class="level-detail" aria-live="polite">
             <div class="level-detail-top">
               <span id="detail-code" class="detail-code">LEVEL 01</span>
-              <span id="detail-badge" class="level-badge is-unlocked">Unlocked</span>
+              <div class="level-detail-actions">
+                <span id="detail-badge" class="level-badge is-unlocked">Unlocked</span>
+                <button id="btn-preview-chamber" class="btn-outline btn-preview-sm" type="button">
+                  Preview Chamber
+                </button>
+              </div>
             </div>
             <h3 id="detail-title" class="detail-title">THE AWAKENING</h3>
             <p id="detail-summary" class="detail-summary"></p>
@@ -312,7 +317,10 @@
               <span id="session-unlocked-count" class="session-unlocked">1 of 5 Unlocked</span>
             </div>
             <div class="session-actions">
-              <button id="btn-session-levels" class="menu-btn menu-btn-primary session-btn" type="button">
+              <button id="btn-enter-observatory" class="menu-btn menu-btn-primary session-btn" type="button">
+                <span class="menu-btn-label">ENTER OBSERVATORY PREVIEW</span>
+              </button>
+              <button id="btn-session-levels" class="menu-btn menu-btn-secondary session-btn" type="button">
                 <span class="menu-btn-label">VIEW LEVEL SELECT</span>
               </button>
               <button class="menu-btn menu-btn-secondary session-btn" type="button" data-action="close-panel">
@@ -321,6 +329,32 @@
             </div>
           </div>
         </section>
+
+        <!-- SUB-PANEL: OBSERVATORY ENVIRONMENT PREVIEW (PHASE 3) -->
+        <div id="environment-hud" class="env-hud is-hidden" aria-label="Observatory environment preview controls" hidden>
+          <div class="env-top-strip">
+            <button id="btn-env-back" class="btn-back" type="button" aria-label="Return to main menu">
+              &#8249; Menu
+            </button>
+            <div class="env-title-pill">
+              <span id="env-level-code" class="env-code">LEVEL 01</span>
+              <span id="env-level-name" class="env-name">THE AWAKENING</span>
+              <span id="env-level-subtitle" class="env-sub">Balanced Outer Observatory</span>
+            </div>
+            <div id="env-switcher" class="env-switcher" role="tablist" aria-label="Switch observatory level environment">
+              <!-- Populated dynamically with 01..05 pills -->
+            </div>
+          </div>
+
+          <div class="env-bottom-strip">
+            <div class="zone-legend" aria-label="Lighting zone legend">
+              <span class="zone-item"><span class="zone-dot zone-dot-umbra" aria-hidden="true"></span>Umbra</span>
+              <span class="zone-item"><span class="zone-dot zone-dot-penumbra" aria-hidden="true"></span>Penumbra</span>
+              <span class="zone-item"><span class="zone-dot zone-dot-sunlight" aria-hidden="true"></span>Sunlight</span>
+            </div>
+            <span class="env-preview-tag">Environment Preview &middot; Phase 03</span>
+          </div>
+        </div>
 
         <!-- Toast Feedback -->
         <div id="toast-message" class="toast-message is-hidden" role="status" aria-live="polite" hidden></div>
@@ -334,7 +368,7 @@
 
       <!-- Bottom Telemetry / Version Footer -->
       <footer class="bottom-bar" role="contentinfo">
-        <span class="footer-note">v0.2.0 &middot; Phase 02 Build</span>
+        <span class="footer-note">v0.3.0 &middot; Phase 03 Build</span>
         <span id="viewport-readout" class="footer-note footer-mono">Canvas -- &times; --</span>
       </footer>
     </div>
@@ -353,6 +387,7 @@
   <script src="js/player.js"></script>
   <script src="js/gameState.js"></script>
   <script src="js/input.js"></script>
+  <script src="js/environment.js"></script>
   <script src="js/renderer.js"></script>
   <script src="js/main.js"></script>
 </body>

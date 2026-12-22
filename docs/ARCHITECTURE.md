@@ -1,46 +1,56 @@
-# Architecture Specification — Phase 2
+# Architecture Specification — Phase 3
 
 ## Overview
 
-**UMBRA – PENUMBRA: BIMETALLIC NETWORK** is a 2D HTML5 Canvas browser game designed around **exactly 5 playable levels**. Phase 1 established the core architecture; **Phase 2** builds the observatory-themed main menu UI, navigation panels, persistent preferences, local save awareness, and the five-level selection preview without implementing Phase 3+ gameplay.
+**UMBRA – PENUMBRA: BIMETALLIC NETWORK** is a 2D HTML5 Canvas browser game designed around **exactly 5 playable levels**.
 
-## Module Architecture
+- **Phase 1:** Core architecture, design tokens, modular IIFE namespace (`window.UmbraPenumbra`), DPR canvas loop.
+- **Phase 2:** Atmospheric exterior observatory canvas, futuristic main menu UI, 6 working navigation buttons, 5-level selector, persistent settings & save awareness.
+- **Phase 3:** Detailed 2D interior observatory game environment module (`js/environment.js`) configurable for all 5 levels with distinct Umbra, Penumbra, and Sunlight visual zones. *(No player movement or gameplay mechanics yet.)*
 
-Modules use strict-mode IIFEs attached to `window.UmbraPenumbra` for zero-dependency compatibility across both `file://` and HTTP hosting.
+## Module Load Order
 
-Load order (defined in `index.html`):
+1. `js/utils.js`
+2. `js/config.js`
+3. `js/levels.js`
+4. `js/player.js`
+5. `js/gameState.js`
+6. `js/input.js`
+7. `js/environment.js` *(Added in Phase 3)*
+8. `js/renderer.js`
+9. `js/main.js`
 
-1. `js/utils.js` — pure helpers (math, validation, `deepFreeze`, DOM lookup, clamped DPR, seeded PRNG). *(Unchanged from Phase 1.)*
-2. `js/config.js` — immutable constants, palette tokens, storage keys, default settings, canvas layout breakpoints, and Phase 2 state modes.
-3. `js/levels.js` — validated, immutable registry of the 5 exact levels (`THE AWAKENING`, `SHADOW CHAMBER`, `SOLAR SHIFT`, `THE COMPLEX NETWORK`, `FINAL OBSERVATORY`).
-4. `js/player.js` — player entity skeleton and no-op Phase 3+ update hook. *(Unchanged from Phase 1.)*
-5. `js/gameState.js` — centralized pub-sub state manager with guarded `localStorage` persistence for `saveData` and `settings`.
-6. `js/input.js` — keyboard, pointer, and blur/cleanup input manager. *(Unchanged from Phase 1.)*
-7. `js/renderer.js` — DPR-aware HTML5 Canvas 2D observatory renderer (dome silhouette, telescope, open slit, golden volumetric sunlight beam, umbra/penumbra shading, starfield, floating dust motes, responsive readability scrim, and 5 orbital level markers).
-8. `js/main.js` — application bootstrapper, `requestAnimationFrame` loop, menu navigation, dynamic 5-level card builder, settings switches, and clean teardown.
+## Environment Rendering Pipeline (`js/environment.js`)
 
-## State Modes (Phase 2)
+Logical world space is **`1280 × 720`**, aspect-fitted uniformly inside any viewport with an edge-to-edge sky backdrop so zero black bars appear and no key elements are cropped.
 
-| Mode | Purpose |
-| --- | --- |
-| `BOOT` | Initial state prior to module initialization. |
-| `MAIN_MENU` | Editorial observatory main menu with title and 6 navigation buttons. |
-| `LEVEL_SELECT` | Displays all 5 levels with locked/unlocked states and detail preview. |
-| `HOW_TO_PLAY` | Concise objective, umbra/penumbra, and navigation overview. |
-| `SETTINGS` | Persistent toggles for Sound Effects, Music, Animations, and Reset Settings. |
-| `CREDITS` | Title, development phase info, and technology credits. |
-| `SESSION_READY` | Confirms `NEW GAME` / `CONTINUE` session initialization (no fake gameplay). |
+Layered functions:
 
-## Local Storage Keys
+1. `drawBackground()` — Full-viewport twilight gradient sky
+2. `drawCosmicScenery()` — Clipped dome sky, starfield, ringed planet, moon, distant mountain horizon
+3. `drawObservatoryDome()` — Vaulted arch framing, meridian glass ribs, hanging astrolabe gantry, open zenith skylight
+4. `drawBalconies()` — Sculpted left/right balconies, brass railings, arched supports, side platforms
+5. `drawCentralWalkway()` — Wide main corridor deck, tile seams, glowing bimetallic conduit, lower atrium arches
+6. `drawArchitecturalDetails()` — Perimeter pillars, wall panel recesses, scientific instruments, bimetallic control panels, circuit latch sockets
+7. `drawLightingZones()` — Smooth cross-faded **Umbra**, **Penumbra**, and **Sunlight** beams, floor bounce pools, and deck indicator strips
+8. `drawAtmosphere()` — Drifting illuminated dust motes and soft edge vignette
 
-- `umbra_penumbra_settings_v1`: `{ soundEnabled, musicEnabled, animationsEnabled }`
-- `umbra_penumbra_save_v1`: `{ currentLevel, unlockedLevels, startedAt }`
+## Reusable Level Environment Config Schema
 
-All storage reads/writes are wrapped in `try/catch` so restricted browsing contexts degrade gracefully.
+Each of the 5 entries in `LEVEL_ENVIRONMENTS` specifies:
+
+- `skyTop`, `skyMid`, `skyBottom`, `nebulaColor`
+- `sunIntensity`, `umbraDepth`
+- `skylight`: `{ centerRatio, width, beamShift }`
+- `planet`: `{ x, y, radius, ringTilt, color, rim, moonOffset }`
+- `balconies`: `{ left, right }`
+- `platforms`: array of `{ x, y, width, height }`
+- `controlPanels`: array of `{ x, y, orientation }`
+- `circuitLatches`: array of `{ x, y }`
+- `instruments`: `{ left, right }` (`'armillary' | 'telescope' | 'barometer'`)
+- `zones`: array of `{ type: 'umbra'|'penumbra'|'sunlight', x, width }`
 
 ## Phase Boundaries
 
-- **Completed in Phase 1:** Directory layout, design tokens, modular architecture, DPR canvas loop, input/player/level foundations.
-- **Completed in Phase 2:** Atmospheric observatory canvas background, futuristic main menu UI, all 6 working menu buttons/screens, 5-level preview with locked/unlocked states, persistent settings, responsive desktop/tablet/mobile layouts.
-- **Deferred to Phase 3+:** Playable level geometry, player movement/physics, collision detection, light/shadow puzzles, audio playback assets, scoring, and progression unlocks.
-
+- **Included in Phase 3:** Full layered observatory interior, reusable 5-level configs, smooth lighting cross-fade transitions, minimal `ENVIRONMENT_PREVIEW` HUD.
+- **Deferred to Phase 4+:** Player movement, jumping, collision physics, interactive control panel / latch gameplay, temperature simulation, audio playback, scoring, and level completion progression.

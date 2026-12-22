@@ -5,6 +5,7 @@
   const Utils = namespace.Utils;
   const Config = namespace.Config;
   const Levels = namespace.Levels;
+  const Environment = namespace.Environment;
   const Player = namespace.Player;
   const GameState = namespace.GameState;
   const Input = namespace.Input;
@@ -113,6 +114,16 @@
     dom.sessionCopy = Utils.getElement('session-copy');
     dom.sessionUnlockedCount = Utils.getElement('session-unlocked-count');
     dom.btnSessionLevels = Utils.getElement('btn-session-levels');
+    dom.btnEnterObservatory = Utils.getElement('btn-enter-observatory');
+    dom.btnPreviewChamber = Utils.getElement('btn-preview-chamber');
+
+    // Environment preview HUD elements
+    dom.envHud = Utils.getElement('environment-hud');
+    dom.btnEnvBack = Utils.getElement('btn-env-back');
+    dom.envLevelCode = Utils.getElement('env-level-code');
+    dom.envLevelName = Utils.getElement('env-level-name');
+    dom.envLevelSubtitle = Utils.getElement('env-level-subtitle');
+    dom.envSwitcher = Utils.getElement('env-switcher');
 
     // Feedback / footer
     dom.toastMessage = Utils.getElement('toast-message');
@@ -204,6 +215,29 @@
     dom.levelsGrid.appendChild(fragment);
   }
 
+  function buildEnvironmentSwitcher() {
+    if (!dom.envSwitcher) return;
+    const levels = Levels.getAllLevels();
+    const fragment = document.createDocumentFragment();
+
+    levels.forEach(function (level) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'env-pill-btn';
+      btn.setAttribute('role', 'tab');
+      btn.setAttribute('data-env-level', String(level.number));
+      btn.setAttribute('aria-label', 'Preview ' + level.code + ' ' + level.title);
+      btn.textContent = Utils.padTwoDigits(level.number);
+      btn.addEventListener('click', function () {
+        GameState.selectLevel(level.number);
+      });
+      fragment.appendChild(btn);
+    });
+
+    dom.envSwitcher.innerHTML = '';
+    dom.envSwitcher.appendChild(fragment);
+  }
+
   function syncSwitch(buttonEl, enabled) {
     if (!buttonEl) return;
     buttonEl.setAttribute('aria-checked', String(enabled));
@@ -228,6 +262,7 @@
     setPanelVisible(dom.settingsPanel, snapshot.mode === modes.SETTINGS);
     setPanelVisible(dom.creditsPanel, snapshot.mode === modes.CREDITS);
     setPanelVisible(dom.sessionPanel, snapshot.mode === modes.SESSION_READY);
+    setPanelVisible(dom.envHud, snapshot.mode === modes.ENVIRONMENT_PREVIEW);
     setPanelVisible(dom.pauseBanner, snapshot.paused);
 
     // Pause button & top status pill
@@ -244,10 +279,12 @@
     if (dom.statusLabel) {
       if (snapshot.paused) {
         dom.statusLabel.textContent = 'Motion Paused';
+      } else if (snapshot.mode === modes.ENVIRONMENT_PREVIEW) {
+        dom.statusLabel.textContent = 'Observatory View';
       } else if (!snapshot.settings.animationsEnabled) {
         dom.statusLabel.textContent = 'Static Mode';
       } else {
-        dom.statusLabel.textContent = 'Phase 02 Menu';
+        dom.statusLabel.textContent = 'Phase 03 Build';
       }
     }
 
@@ -302,8 +339,8 @@
       }
       if (dom.detailHint) {
         dom.detailHint.textContent = activeUnlocked
-          ? 'Visual selection preview — playable gameplay launches in Phase 3.'
-          : 'Locked chamber — progress through preceding levels once gameplay is added in Phase 3+.';
+          ? 'Visual selection preview — click Preview Chamber to inspect the observatory interior. Gameplay begins in Phase 4.'
+          : 'Locked chamber — click Preview Chamber to inspect its environment layout. Gameplay begins in Phase 4.';
       }
     }
 
@@ -328,13 +365,32 @@
             activeLevel.code +
             ' (' +
             activeLevel.title +
-            '). Playable level mechanics arrive beginning in Phase 3.'
-          : 'A new game session and local progress save have been initialized at Level 01. Playable observatory levels arrive beginning in Phase 3.';
+            '). Enter Observatory Preview to inspect the chamber. Gameplay mechanics begin in Phase 4.'
+          : 'A new game session and local progress save have been initialized at Level 01. Enter Observatory Preview to inspect the chamber. Gameplay mechanics begin in Phase 4.';
       }
       if (dom.sessionUnlockedCount) {
         dom.sessionUnlockedCount.textContent =
           snapshot.unlockedLevels + ' of ' + snapshot.totalLevels + ' Unlocked';
       }
+    }
+
+    // Environment Preview HUD state
+    if (Environment) {
+      const envConfig = Environment.getConfig(snapshot.selectedLevel);
+      if (envConfig) {
+        if (dom.envLevelCode) dom.envLevelCode.textContent = 'LEVEL ' + Utils.padTwoDigits(envConfig.levelNumber);
+        if (dom.envLevelName) dom.envLevelName.textContent = envConfig.name;
+        if (dom.envLevelSubtitle) dom.envLevelSubtitle.textContent = envConfig.subtitle;
+      }
+    }
+    if (dom.envSwitcher) {
+      const pills = dom.envSwitcher.querySelectorAll('.env-pill-btn');
+      pills.forEach(function (pill) {
+        const num = Number(pill.getAttribute('data-env-level'));
+        const active = num === snapshot.selectedLevel;
+        pill.classList.toggle('is-active', active);
+        pill.setAttribute('aria-selected', String(active));
+      });
     }
 
     // Viewport footer telemetry
@@ -365,7 +421,7 @@
       return;
     }
 
-    if (snapshot.mode === modes.LEVEL_SELECT) {
+    if (snapshot.mode === modes.LEVEL_SELECT || snapshot.mode === modes.ENVIRONMENT_PREVIEW) {
       if (code === 'ArrowRight' || code === 'ArrowDown') {
         GameState.stepSelectedLevel(1);
       } else if (code === 'ArrowLeft' || code === 'ArrowUp') {
@@ -440,6 +496,24 @@
     if (dom.btnSessionLevels) {
       dom.btnSessionLevels.addEventListener('click', function () {
         GameState.setMode(modes.LEVEL_SELECT);
+      });
+    }
+
+    if (dom.btnEnterObservatory) {
+      dom.btnEnterObservatory.addEventListener('click', function () {
+        GameState.setMode(modes.ENVIRONMENT_PREVIEW);
+      });
+    }
+
+    if (dom.btnPreviewChamber) {
+      dom.btnPreviewChamber.addEventListener('click', function () {
+        GameState.setMode(modes.ENVIRONMENT_PREVIEW);
+      });
+    }
+
+    if (dom.btnEnvBack) {
+      dom.btnEnvBack.addEventListener('click', function () {
+        GameState.setMode(modes.MAIN_MENU);
       });
     }
 
@@ -540,6 +614,7 @@
     }
 
     buildLevelCards();
+    buildEnvironmentSwitcher();
 
     const firstLevel = Levels.getLevelByNumber(1);
     playerInstance = Player.create(firstLevel ? firstLevel.spawn : undefined);

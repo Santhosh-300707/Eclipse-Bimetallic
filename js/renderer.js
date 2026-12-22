@@ -5,6 +5,7 @@
   const Config = namespace.Config;
   const Utils = namespace.Utils;
   const Levels = namespace.Levels;
+  const Environment = namespace.Environment;
 
   if (!Config || !Utils || !Levels) {
     throw new Error('Config, Utils, and Levels must be loaded before renderer.js');
@@ -600,6 +601,17 @@
     const height = viewportHeight;
     const selectedLevel = stateSnapshot ? stateSnapshot.selectedLevel : 1;
     const animated = !stateSnapshot || !stateSnapshot.settings || stateSnapshot.settings.animationsEnabled;
+
+    // Route Phase 3 interior observatory preview to Environment renderer
+    if (
+      Environment &&
+      stateSnapshot &&
+      stateSnapshot.mode === Config.MODES.ENVIRONMENT_PREVIEW
+    ) {
+      Environment.render(ctx, width, height, selectedLevel, elapsedTime, animated);
+      return;
+    }
+
     const renderTime = animated ? elapsedTime : 0;
     const layout = getLayoutMetrics(width, height);
 

@@ -11,8 +11,8 @@
   const Config = Utils.deepFreeze({
     TITLE: 'UMBRA – PENUMBRA',
     SUBTITLE: 'BIMETALLIC NETWORK',
-    VERSION: '0.2.0',
-    PHASE: 2,
+    VERSION: '0.3.0',
+    PHASE: 3,
     TOTAL_LEVELS: 5,
 
     CANVAS: {
@@ -67,7 +67,8 @@
       HOW_TO_PLAY: 'HOW_TO_PLAY',
       SETTINGS: 'SETTINGS',
       CREDITS: 'CREDITS',
-      SESSION_READY: 'SESSION_READY'
+      SESSION_READY: 'SESSION_READY',
+      ENVIRONMENT_PREVIEW: 'ENVIRONMENT_PREVIEW'
     },
 
     // Structural player defaults preserved from Phase 1 for Phase 3+ gameplay

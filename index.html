@@ -354,6 +354,57 @@
             </div>
             <span class="env-preview-tag">WASD / Arrows Move &middot; Shift Run &middot; Space / Click Interact</span>
           </div>
+
+          <!-- Bimetallic Component Control Panel (Phase 6) -->
+          <aside id="component-panel" class="component-panel is-hidden" aria-label="Bimetallic component control panel" hidden>
+            <header class="comp-header">
+              <div>
+                <p id="comp-network-status" class="comp-eyebrow">Network Incomplete</p>
+                <h3 id="comp-name" class="comp-title">Circuit Latch 01</h3>
+              </div>
+              <button id="btn-close-comp" class="comp-close-btn" type="button" aria-label="Close component panel">&times;</button>
+            </header>
+
+            <div class="comp-stats">
+              <div class="comp-stat">
+                <span class="comp-label">Temperature</span>
+                <span id="comp-temp-value" class="comp-value">42°C</span>
+              </div>
+              <div class="comp-stat">
+                <span class="comp-label">Target</span>
+                <span id="comp-target-value" class="comp-value comp-gold">72°C</span>
+              </div>
+              <div class="comp-stat">
+                <span class="comp-label">Status</span>
+                <span id="comp-status-badge" class="comp-badge">INACTIVE</span>
+              </div>
+              <div class="comp-stat">
+                <span class="comp-label">Connection</span>
+                <span id="comp-conn-badge" class="comp-badge">DISCONNECTED</span>
+              </div>
+            </div>
+
+            <div class="comp-control">
+              <div class="comp-slider-row">
+                <button id="btn-temp-dec" class="comp-step-btn" type="button" aria-label="Decrease temperature">&minus;</button>
+                <input id="comp-temp-slider" class="comp-slider" type="range" min="0" max="100" step="1" value="42" aria-label="Component temperature slider">
+                <button id="btn-temp-inc" class="comp-step-btn" type="button" aria-label="Increase temperature">+</button>
+              </div>
+            </div>
+
+            <div class="comp-alignment">
+              <div class="comp-align-labels">
+                <span class="comp-label">Thermal Bending Alignment</span>
+                <span id="comp-align-text" class="comp-mono">0.0° / 0.0°</span>
+              </div>
+              <div class="comp-align-track">
+                <div id="comp-align-target" class="comp-align-target"></div>
+                <div id="comp-align-marker" class="comp-align-marker"></div>
+              </div>
+            </div>
+
+            <p id="comp-feedback" class="comp-feedback">Adjust temperature to match target alignment.</p>
+          </aside>
         </div>
 
         <!-- Toast Feedback -->
@@ -368,7 +419,7 @@
 
       <!-- Bottom Telemetry / Version Footer -->
       <footer class="bottom-bar" role="contentinfo">
-        <span class="footer-note">v0.5.0 &middot; Phase 05 Build</span>
+        <span class="footer-note">v0.6.0 &middot; Phase 06 Build</span>
         <span id="viewport-readout" class="footer-note footer-mono">Canvas -- &times; --</span>
       </footer>
     </div>
@@ -387,6 +438,7 @@
   <script src="js/player.js"></script>
   <script src="js/gameState.js"></script>
   <script src="js/input.js"></script>
+  <script src="js/bimetallicNetwork.js"></script>
   <script src="js/environment.js"></script>
   <script src="js/renderer.js"></script>
   <script src="js/main.js"></script>

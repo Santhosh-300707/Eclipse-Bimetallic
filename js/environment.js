@@ -5,6 +5,7 @@
   const Utils = namespace.Utils;
   const Config = namespace.Config;
   const Player = namespace.Player;
+  const BimetallicNetwork = namespace.BimetallicNetwork;
 
   if (!Utils || !Config) {
     throw new Error('Utils and Config must be loaded before environment.js');
@@ -1303,7 +1304,7 @@
   /* ------------------------------------------------------------------------
      PUBLIC RENDER ENTRYPOINT
      ------------------------------------------------------------------------ */
-  function render(ctx, viewportW, viewportH, levelNumber, elapsedTime, animated, playerSnapshot, activeInteractable) {
+  function render(ctx, viewportW, viewportH, levelNumber, elapsedTime, animated, playerSnapshot, activeInteractable, networkState, selectedComponentId) {
     if (!ctx || viewportW === 0 || viewportH === 0) return;
 
     const env = getEnvironmentConfig(levelNumber);
@@ -1334,6 +1335,18 @@
     drawBalconies(ctx, env);
     drawCentralWalkway(ctx, env, renderTime);
     drawArchitecturalDetails(ctx, env, renderTime);
+    if (BimetallicNetwork && networkState) {
+      BimetallicNetwork.drawNetworkConnections(ctx, networkState, renderTime);
+      for (let i = 0; i < networkState.components.length; i += 1) {
+        const comp = networkState.components[i];
+        BimetallicNetwork.drawBimetallicComponent(
+          ctx,
+          comp,
+          renderTime,
+          comp.id === selectedComponentId
+        );
+      }
+    }
     drawLightingZones(ctx, env, renderTime);
     if (Player && playerSnapshot) {
       Player.drawPlayer(ctx, playerSnapshot);

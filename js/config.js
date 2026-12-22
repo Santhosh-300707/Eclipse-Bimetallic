@@ -11,8 +11,8 @@
   const Config = Utils.deepFreeze({
     TITLE: 'UMBRA – PENUMBRA',
     SUBTITLE: 'BIMETALLIC NETWORK',
-    VERSION: '0.5.0',
-    PHASE: 5,
+    VERSION: '0.6.0',
+    PHASE: 6,
     TOTAL_LEVELS: 5,
 
     CANVAS: {

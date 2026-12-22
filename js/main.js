@@ -6,6 +6,7 @@
   const Config = namespace.Config;
   const Levels = namespace.Levels;
   const Environment = namespace.Environment;
+  const BimetallicNetwork = namespace.BimetallicNetwork;
   const Player = namespace.Player;
   const GameState = namespace.GameState;
   const Input = namespace.Input;
@@ -23,6 +24,8 @@
   let lastTimestamp = 0;
   let elapsedRenderTime = 0;
   let unsubscribeState = null;
+  let activeNetwork = null;
+  let selectedComponentId = null;
 
   const SVG_NS = 'http://www.w3.org/2000/svg';
 
@@ -124,6 +127,23 @@
     dom.envLevelName = Utils.getElement('env-level-name');
     dom.envLevelSubtitle = Utils.getElement('env-level-subtitle');
     dom.envSwitcher = Utils.getElement('env-switcher');
+
+    // Phase 6 Component Control Panel elements
+    dom.compPanel = Utils.getElement('component-panel');
+    dom.btnCloseComp = Utils.getElement('btn-close-comp');
+    dom.compNetworkStatus = Utils.getElement('comp-network-status');
+    dom.compName = Utils.getElement('comp-name');
+    dom.compTempValue = Utils.getElement('comp-temp-value');
+    dom.compTargetValue = Utils.getElement('comp-target-value');
+    dom.compStatusBadge = Utils.getElement('comp-status-badge');
+    dom.compConnBadge = Utils.getElement('comp-conn-badge');
+    dom.compTempSlider = Utils.getElement('comp-temp-slider');
+    dom.btnTempDec = Utils.getElement('btn-temp-dec');
+    dom.btnTempInc = Utils.getElement('btn-temp-inc');
+    dom.compAlignText = Utils.getElement('comp-align-text');
+    dom.compAlignTarget = Utils.getElement('comp-align-target');
+    dom.compAlignMarker = Utils.getElement('comp-align-marker');
+    dom.compFeedback = Utils.getElement('comp-feedback');
 
     // Feedback / footer
     dom.toastMessage = Utils.getElement('toast-message');
@@ -375,6 +395,10 @@
     }
 
     // Environment Preview HUD state
+    if (snapshot.mode === modes.ENVIRONMENT_PREVIEW) {
+      ensureNetworkForLevel(snapshot.selectedLevel);
+    }
+    syncComponentPanel();
     if (Environment) {
       const envConfig = Environment.getConfig(snapshot.selectedLevel);
       if (envConfig) {
@@ -403,10 +427,124 @@
     }
   }
 
+  function ensureNetworkForLevel(levelNumber) {
+    if (!BimetallicNetwork || !Environment) return null;
+    if (!activeNetwork || activeNetwork.levelNumber !== levelNumber) {
+      activeNetwork = BimetallicNetwork.buildNetworkForLevel(
+        levelNumber,
+        Environment.getConfig(levelNumber)
+      );
+      selectedComponentId = null;
+    }
+    return activeNetwork;
+  }
+
+  function getSelectedComponent() {
+    if (!activeNetwork || !selectedComponentId) return null;
+    for (let i = 0; i < activeNetwork.components.length; i += 1) {
+      if (activeNetwork.components[i].id === selectedComponentId) {
+        return activeNetwork.components[i];
+      }
+    }
+    return null;
+  }
+
+  function syncComponentPanel() {
+    if (!dom.compPanel) return;
+    const snapshot = GameState.getSnapshot();
+    const comp = getSelectedComponent();
+    const show = snapshot.mode === Config.MODES.ENVIRONMENT_PREVIEW && Boolean(comp);
+    setPanelVisible(dom.compPanel, show);
+    if (!show || !comp || !activeNetwork) return;
+
+    const validation = activeNetwork.validation;
+    if (dom.compNetworkStatus) {
+      dom.compNetworkStatus.textContent = validation && validation.complete
+        ? 'Network Aligned (' + validation.activeCount + '/' + validation.totalCount + ')'
+        : 'Network Active (' + (validation ? validation.activeCount : 0) + '/' + (validation ? validation.totalCount : 0) + ')';
+    }
+    if (dom.compName) dom.compName.textContent = comp.name;
+    if (dom.compTempValue) dom.compTempValue.textContent = Math.round(comp.currentTemperature) + '°C';
+    if (dom.compTargetValue) dom.compTargetValue.textContent = Math.round(comp.targetTemperature) + '°C';
+    if (dom.compTempSlider) dom.compTempSlider.value = String(Math.round(comp.currentTemperature));
+
+    if (dom.compStatusBadge) {
+      dom.compStatusBadge.textContent = comp.status;
+      dom.compStatusBadge.className = 'comp-badge';
+      if (comp.status === 'CONNECTED' || comp.status === 'ACTIVE') {
+        dom.compStatusBadge.classList.add('is-active');
+      } else if (comp.status === 'MISALIGNED') {
+        dom.compStatusBadge.classList.add('is-misaligned');
+      }
+    }
+    if (dom.compConnBadge) {
+      dom.compConnBadge.textContent = comp.connected ? 'CONNECTED' : 'DISCONNECTED';
+      dom.compConnBadge.className = 'comp-badge' + (comp.connected ? ' is-connected' : '');
+    }
+
+    if (dom.compAlignText) {
+      dom.compAlignText.textContent =
+        comp.currentAlignment.toFixed(1) + '° / ' + comp.requiredAlignment.toFixed(1) + '°';
+    }
+    if (dom.compAlignMarker) {
+      const pct = Utils.clamp(50 + (comp.currentAlignment / 32) * 50, 4, 96);
+      dom.compAlignMarker.style.left = pct.toFixed(1) + '%';
+    }
+    if (dom.compAlignTarget) {
+      const tPct = Utils.clamp(50 + (comp.requiredAlignment / 32) * 50, 8, 92);
+      dom.compAlignTarget.style.left = tPct.toFixed(1) + '%';
+    }
+
+    if (dom.compFeedback) {
+      const chk = BimetallicNetwork.checkComponentAlignment(comp);
+      if (validation && validation.complete) {
+        dom.compFeedback.textContent = 'All bimetallic relays aligned! Network synchronized.';
+      } else if (chk.tempOk && chk.alignmentOk) {
+        dom.compFeedback.textContent = 'Relay aligned. Align remaining latches to connect circuit.';
+      } else if (comp.currentTemperature < comp.targetTemperature) {
+        dom.compFeedback.textContent = 'Increase temperature to bend relay toward target.';
+      } else {
+        dom.compFeedback.textContent = 'Decrease temperature to bend relay toward target.';
+      }
+    }
+  }
+
+  function applyTemperatureChange(nextTemp) {
+    const comp = getSelectedComponent();
+    if (!comp || !activeNetwork || !BimetallicNetwork) return;
+    BimetallicNetwork.setComponentTemperature(comp, nextTemp);
+    const wasComplete = activeNetwork.validation && activeNetwork.validation.complete;
+    activeNetwork.validation = BimetallicNetwork.validateNetwork(
+      activeNetwork.components,
+      activeNetwork.connections
+    );
+    if (!wasComplete && activeNetwork.validation.complete) {
+      showToast('Bimetallic Network Synchronized!');
+    }
+    syncComponentPanel();
+    renderCurrentFrame();
+  }
+
+  function openInteractablePanel(item) {
+    if (!item || !activeNetwork) return;
+    const exists = activeNetwork.components.some(function (c) {
+      return c.id === item.id;
+    });
+    if (exists) {
+      selectedComponentId = item.id;
+      syncComponentPanel();
+      renderCurrentFrame();
+    } else {
+      showToast(item.name + ' inspected');
+    }
+  }
+
   function handleCanvasClick(screenX, screenY) {
     const snapshot = GameState.getSnapshot();
     if (snapshot.mode !== Config.MODES.ENVIRONMENT_PREVIEW || snapshot.paused) return;
     if (!Environment || !playerInstance) return;
+
+    ensureNetworkForLevel(snapshot.selectedLevel);
 
     const dims = Renderer.getDimensions();
     const worldPt = Environment.screenToWorld(screenX, screenY, dims.width, dims.height);
@@ -419,7 +557,7 @@
         const distToPlayer = Math.hypot(pSnap.x - item.x, pSnap.y - 24 - item.y);
         if (distToPlayer <= Math.max(Config.PLAYER_DEFAULTS.interactRadius, item.radius + 36)) {
           playerInstance.triggerInteract();
-          showToast(item.name + ' ready (Phase 6+)');
+          openInteractablePanel(item);
         } else {
           showToast('Move closer to ' + item.name);
         }
@@ -460,8 +598,9 @@
           Config.PLAYER_DEFAULTS.interactRadius
         );
         if (nearest) {
+          ensureNetworkForLevel(snapshot.selectedLevel);
           playerInstance.triggerInteract();
-          showToast(nearest.name + ' ready (Phase 6+)');
+          openInteractablePanel(nearest);
         } else {
           playerInstance.triggerInteract();
           showToast('No interactive object in range');
@@ -562,7 +701,36 @@
 
     if (dom.btnEnvBack) {
       dom.btnEnvBack.addEventListener('click', function () {
+        selectedComponentId = null;
         GameState.setMode(modes.MAIN_MENU);
+      });
+    }
+
+    if (dom.btnCloseComp) {
+      dom.btnCloseComp.addEventListener('click', function () {
+        selectedComponentId = null;
+        syncComponentPanel();
+        renderCurrentFrame();
+      });
+    }
+
+    if (dom.compTempSlider) {
+      dom.compTempSlider.addEventListener('input', function () {
+        applyTemperatureChange(Number(dom.compTempSlider.value));
+      });
+    }
+
+    if (dom.btnTempDec) {
+      dom.btnTempDec.addEventListener('click', function () {
+        const comp = getSelectedComponent();
+        if (comp) applyTemperatureChange(comp.currentTemperature - 4);
+      });
+    }
+
+    if (dom.btnTempInc) {
+      dom.btnTempInc.addEventListener('click', function () {
+        const comp = getSelectedComponent();
+        if (comp) applyTemperatureChange(comp.currentTemperature + 4);
       });
     }
 
@@ -624,9 +792,12 @@
 
   function renderCurrentFrame() {
     const snapshot = GameState.getSnapshot();
+    const net = snapshot.mode === Config.MODES.ENVIRONMENT_PREVIEW
+      ? ensureNetworkForLevel(snapshot.selectedLevel)
+      : null;
     const playerSnapshot = playerInstance ? playerInstance.getSnapshot() : null;
     const activeInteractable = getActiveInteractable(snapshot, playerSnapshot);
-    Renderer.render(snapshot, elapsedRenderTime, playerSnapshot, activeInteractable);
+    Renderer.render(snapshot, elapsedRenderTime, playerSnapshot, activeInteractable, net, selectedComponentId);
   }
 
   function handleResize() {
@@ -673,10 +844,20 @@
         }
       }
 
+      let net = null;
+      if (snapshot.mode === Config.MODES.ENVIRONMENT_PREVIEW && BimetallicNetwork) {
+        net = ensureNetworkForLevel(snapshot.selectedLevel);
+        if (net) {
+          for (let i = 0; i < net.components.length; i += 1) {
+            BimetallicNetwork.updateBimetallicComponent(net.components[i], deltaSeconds);
+          }
+        }
+      }
+
       const playerSnapshot = playerInstance ? playerInstance.getSnapshot() : null;
       const activeInteractable = getActiveInteractable(snapshot, playerSnapshot);
       GameState.recordFrame(deltaSeconds, elapsedRenderTime);
-      Renderer.render(snapshot, elapsedRenderTime, playerSnapshot, activeInteractable);
+      Renderer.render(snapshot, elapsedRenderTime, playerSnapshot, activeInteractable, net, selectedComponentId);
     }
 
     rafId = requestAnimationFrame(renderFrame);

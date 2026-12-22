@@ -1612,6 +1612,56 @@ kbd {
   color: var(--color-gold);
 }
 
+/* Phase 11 Interactive Object Control Panel */
+.object-panel {
+  position: absolute;
+  right: 0;
+  bottom: 58px;
+  width: min(296px, calc(100% - 1rem));
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--border-gold);
+  border-radius: var(--radius-md);
+  background: rgba(11, 16, 32, 0.9);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow: var(--shadow-panel), var(--glow-gold-soft);
+  pointer-events: auto;
+  transition: opacity var(--t-fast), transform var(--t-fast);
+}
+
+.obj-panel-desc {
+  margin: 0 0 0.7rem;
+  font-size: 0.74rem;
+  line-height: 1.42;
+  color: var(--color-muted-grey);
+}
+
+.obj-panel-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.obj-action-btn {
+  flex: 1 1 auto;
+  min-height: 34px;
+  padding: 0.42rem 0.75rem;
+  border: 1px solid var(--border-gold);
+  border-radius: var(--radius-sm);
+  background: rgba(33, 22, 56, 0.78);
+  color: var(--color-gold);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  transition: background-color var(--t-fast), box-shadow var(--t-fast);
+}
+
+.obj-action-btn:hover {
+  background: rgba(245, 199, 106, 0.2);
+  box-shadow: var(--glow-gold-soft);
+}
+
 .toast-message {
   position: absolute;
   bottom: var(--space-3);

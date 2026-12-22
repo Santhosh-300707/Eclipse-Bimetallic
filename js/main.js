@@ -10,6 +10,7 @@
   const BimetallicNetwork = namespace.BimetallicNetwork;
   const CircuitLatch = namespace.CircuitLatch;
   const Objectives = namespace.Objectives;
+  const InteractiveObjects = namespace.InteractiveObjects;
   const Player = namespace.Player;
   const GameState = namespace.GameState;
   const Input = namespace.Input;
@@ -29,6 +30,7 @@
   let unsubscribeState = null;
   let activeNetwork = null;
   let selectedComponentId = null;
+  let selectedObjectId = null;
   let levelElapsedSeconds = 0;
   let levelCompletionShown = false;
 
@@ -175,6 +177,17 @@
     dom.statPercent = Utils.getElement('stat-percent');
     dom.btnNextLevel = Utils.getElement('btn-next-level');
     dom.btnCompleteMenu = Utils.getElement('btn-complete-menu');
+
+    // Phase 11 Interactive Object Panel elements
+    dom.objCtrlPanel = Utils.getElement('object-panel');
+    dom.btnCloseObj = Utils.getElement('btn-close-obj');
+    dom.objPanelType = Utils.getElement('obj-panel-type');
+    dom.objPanelName = Utils.getElement('obj-panel-name');
+    dom.objPanelDesc = Utils.getElement('obj-panel-desc');
+    dom.objPanelState = Utils.getElement('obj-panel-state');
+    dom.objPanelInfo = Utils.getElement('obj-panel-info');
+    dom.objPanelActions = Utils.getElement('obj-panel-actions');
+    dom.objPanelFeedback = Utils.getElement('obj-panel-feedback');
 
     // Feedback / footer
     dom.toastMessage = Utils.getElement('toast-message');
@@ -473,9 +486,13 @@
       if (Objectives && activeNetwork) {
         activeNetwork.objectives = Objectives.initializeLevelObjectives(levelNumber, activeNetwork);
       }
+      if (InteractiveObjects && activeNetwork) {
+        activeNetwork.interactiveObjects = InteractiveObjects.buildObjectsForLevel(levelNumber);
+      }
       levelElapsedSeconds = 0;
       levelCompletionShown = false;
       selectedComponentId = null;
+      selectedObjectId = null;
     }
     return activeNetwork;
   }
@@ -643,6 +660,102 @@
     }
   }
 
+  function getSelectedObject() {
+    if (!activeNetwork || !selectedObjectId || !Array.isArray(activeNetwork.interactiveObjects)) {
+      return null;
+    }
+    for (let i = 0; i < activeNetwork.interactiveObjects.length; i += 1) {
+      if (activeNetwork.interactiveObjects[i].id === selectedObjectId) {
+        return activeNetwork.interactiveObjects[i];
+      }
+    }
+    return null;
+  }
+
+  function syncObjectPanel() {
+    if (!dom.objCtrlPanel || !InteractiveObjects) return;
+    const snapshot = GameState.getSnapshot();
+    const obj = getSelectedObject();
+    const show = snapshot.mode === Config.MODES.ENVIRONMENT_PREVIEW && Boolean(obj);
+    setPanelVisible(dom.objCtrlPanel, show);
+    if (!show || !obj) return;
+
+    if (dom.objPanelType) dom.objPanelType.textContent = obj.type.replace('_', ' ');
+    if (dom.objPanelName) dom.objPanelName.textContent = obj.name;
+    if (dom.objPanelDesc) dom.objPanelDesc.textContent = obj.description;
+    if (dom.objPanelState) {
+      dom.objPanelState.textContent = obj.state;
+      dom.objPanelState.className = 'comp-badge';
+      if (obj.state === 'ACTIVE' || obj.state === 'CONFIGURED') {
+        dom.objPanelState.classList.add('is-active');
+      } else if (obj.state === 'INCORRECT') {
+        dom.objPanelState.classList.add('is-misaligned');
+      }
+    }
+    if (dom.objPanelInfo) {
+      if (obj.type === 'reflector_mirror') {
+        dom.objPanelInfo.textContent = InteractiveObjects.getMirrorAngleDeg(obj) + '°';
+      } else if (obj.type === 'light_receiver') {
+        dom.objPanelInfo.textContent = obj.receivingLight ? 'BEAM HIT' : 'NO BEAM';
+      } else if (obj.type === 'thermal_panel' && activeNetwork && activeNetwork.components.length > 0) {
+        dom.objPanelInfo.textContent = Math.round(activeNetwork.components[0].currentTemperature) + '°C';
+      } else {
+        dom.objPanelInfo.textContent = obj.enabled ? 'ENABLED' : 'OFFLINE';
+      }
+    }
+    if (dom.objPanelFeedback && obj.lastActionMessage) {
+      dom.objPanelFeedback.textContent = obj.lastActionMessage;
+    }
+
+    if (dom.objPanelActions) {
+      dom.objPanelActions.innerHTML = '';
+      const actions = [];
+      if (obj.type === 'reflector_mirror') {
+        actions.push({ label: 'Rotate CCW', key: 'rotate_ccw' });
+        actions.push({ label: 'Rotate CW', key: 'rotate_cw' });
+      } else if (obj.type === 'thermal_panel') {
+        actions.push({ label: 'Cool −6°C', key: 'cool' });
+        actions.push({ label: 'Heat +6°C', key: 'heat' });
+      } else if (obj.type === 'light_receiver') {
+        actions.push({ label: 'Check Beam', key: 'check' });
+      } else {
+        actions.push({ label: obj.enabled ? 'Turn Off' : 'Turn On', key: 'toggle' });
+      }
+
+      actions.forEach(function (act) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'obj-action-btn';
+        btn.textContent = act.label;
+        btn.addEventListener('click', function () {
+          const check = InteractiveObjects.validateObjectInteraction(obj, playerInstance ? playerInstance.getSnapshot() : null);
+          if (!check.valid) {
+            showToast(check.reason);
+            return;
+          }
+          const res = InteractiveObjects.interactWithObject(obj, act.key, {
+            network: activeNetwork,
+            lighting: Lighting
+          });
+          showToast(res.message);
+          syncObjectPanel();
+          if (selectedComponentId) syncComponentPanel();
+          renderCurrentFrame();
+        });
+        dom.objPanelActions.appendChild(btn);
+      });
+    }
+  }
+
+  function openObjectPanel(obj) {
+    if (!obj) return;
+    selectedComponentId = null;
+    selectedObjectId = obj.id;
+    syncComponentPanel();
+    syncObjectPanel();
+    renderCurrentFrame();
+  }
+
   function handleCanvasClick(screenX, screenY) {
     const snapshot = GameState.getSnapshot();
     if (snapshot.mode !== Config.MODES.ENVIRONMENT_PREVIEW || snapshot.paused) return;
@@ -652,8 +765,26 @@
 
     const dims = Renderer.getDimensions();
     const worldPt = Environment.screenToWorld(screenX, screenY, dims.width, dims.height);
-    const items = Environment.getInteractables(snapshot.selectedLevel);
     const pSnap = playerInstance.getSnapshot();
+
+    // Check Phase 11 interactive objects first
+    if (InteractiveObjects && activeNetwork && Array.isArray(activeNetwork.interactiveObjects)) {
+      for (let j = 0; j < activeNetwork.interactiveObjects.length; j += 1) {
+        const obj = activeNetwork.interactiveObjects[j];
+        if (Math.hypot(worldPt.x - obj.x, worldPt.y - (obj.y - 16)) <= 34) {
+          const check = InteractiveObjects.validateObjectInteraction(obj, pSnap);
+          if (check.valid) {
+            playerInstance.triggerInteract();
+            openObjectPanel(obj);
+          } else {
+            showToast(check.reason);
+          }
+          return;
+        }
+      }
+    }
+
+    const items = Environment.getInteractables(snapshot.selectedLevel);
 
     for (let i = 0; i < items.length; i += 1) {
       const item = items[i];
@@ -694,17 +825,33 @@
 
     if (code === 'Space' && snapshot.mode === modes.ENVIRONMENT_PREVIEW && !snapshot.paused) {
       if (Environment && playerInstance) {
+        ensureNetworkForLevel(snapshot.selectedLevel);
         const pSnap = playerInstance.getSnapshot();
-        const nearest = Environment.findNearestInteractable(
+
+        // Check nearest Phase 11 interactive object
+        const nearbyObj = (InteractiveObjects && activeNetwork && Array.isArray(activeNetwork.interactiveObjects))
+          ? InteractiveObjects.detectNearbyObject(activeNetwork.interactiveObjects, pSnap, 80)
+          : null;
+
+        const nearestLatch = Environment.findNearestInteractable(
           snapshot.selectedLevel,
           pSnap.x,
           pSnap.y,
           Config.PLAYER_DEFAULTS.interactRadius
         );
-        if (nearest) {
-          ensureNetworkForLevel(snapshot.selectedLevel);
+
+        // Pick whichever valid target is closest
+        const objDist = nearbyObj ? Math.hypot(pSnap.x - nearbyObj.x, pSnap.y - nearbyObj.y) : Infinity;
+        const latchDist = nearestLatch ? Math.hypot(pSnap.x - nearestLatch.x, pSnap.y - nearestLatch.y) : Infinity;
+
+        if (nearbyObj && objDist <= latchDist) {
           playerInstance.triggerInteract();
-          openInteractablePanel(nearest);
+          openObjectPanel(nearbyObj);
+        } else if (nearestLatch) {
+          selectedObjectId = null;
+          syncObjectPanel();
+          playerInstance.triggerInteract();
+          openInteractablePanel(nearestLatch);
         } else {
           playerInstance.triggerInteract();
           showToast('No interactive object in range');
@@ -814,6 +961,14 @@
       dom.btnCloseComp.addEventListener('click', function () {
         selectedComponentId = null;
         syncComponentPanel();
+        renderCurrentFrame();
+      });
+    }
+
+    if (dom.btnCloseObj) {
+      dom.btnCloseObj.addEventListener('click', function () {
+        selectedObjectId = null;
+        syncObjectPanel();
         renderCurrentFrame();
       });
     }
@@ -1011,7 +1166,8 @@
       : null;
     const playerSnapshot = playerInstance ? playerInstance.getSnapshot() : null;
     const activeInteractable = getActiveInteractable(snapshot, playerSnapshot);
-    Renderer.render(snapshot, elapsedRenderTime, playerSnapshot, activeInteractable, net, selectedComponentId);
+    const objs = net && Array.isArray(net.interactiveObjects) ? net.interactiveObjects : null;
+    Renderer.render(snapshot, elapsedRenderTime, playerSnapshot, activeInteractable, net, selectedComponentId, objs, selectedObjectId);
   }
 
   function handleResize() {
@@ -1086,6 +1242,16 @@
                 }
               }
             }
+            if (InteractiveObjects && Array.isArray(net.interactiveObjects)) {
+              for (let k = 0; k < net.interactiveObjects.length; k += 1) {
+                InteractiveObjects.updateInteractiveObject(
+                  net.interactiveObjects[k],
+                  deltaSeconds,
+                  net.interactiveObjects,
+                  Lighting
+                );
+              }
+            }
             if (Objectives && Array.isArray(net.objectives)) {
               levelElapsedSeconds += deltaSeconds;
               Objectives.updateObjectiveProgress(net.objectives, net, net.latches);
@@ -1094,14 +1260,18 @@
             if (selectedComponentId) {
               syncComponentPanel();
             }
+            if (selectedObjectId) {
+              syncObjectPanel();
+            }
           }
         }
       }
 
       const playerSnapshot = playerInstance ? playerInstance.getSnapshot() : null;
       const activeInteractable = getActiveInteractable(snapshot, playerSnapshot);
+      const objs = net && Array.isArray(net.interactiveObjects) ? net.interactiveObjects : null;
       GameState.recordFrame(deltaSeconds, elapsedRenderTime);
-      Renderer.render(snapshot, elapsedRenderTime, playerSnapshot, activeInteractable, net, selectedComponentId);
+      Renderer.render(snapshot, elapsedRenderTime, playerSnapshot, activeInteractable, net, selectedComponentId, objs, selectedObjectId);
     }
 
     rafId = requestAnimationFrame(renderFrame);

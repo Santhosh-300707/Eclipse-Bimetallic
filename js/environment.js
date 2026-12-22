@@ -8,6 +8,7 @@
   const BimetallicNetwork = namespace.BimetallicNetwork;
   const Lighting = namespace.Lighting;
   const CircuitLatch = namespace.CircuitLatch;
+  const InteractiveObjects = namespace.InteractiveObjects;
 
   if (!Utils || !Config) {
     throw new Error('Utils and Config must be loaded before environment.js');
@@ -1306,7 +1307,7 @@
   /* ------------------------------------------------------------------------
      PUBLIC RENDER ENTRYPOINT
      ------------------------------------------------------------------------ */
-  function render(ctx, viewportW, viewportH, levelNumber, elapsedTime, animated, playerSnapshot, activeInteractable, networkState, selectedComponentId) {
+  function render(ctx, viewportW, viewportH, levelNumber, elapsedTime, animated, playerSnapshot, activeInteractable, networkState, selectedComponentId, interactiveObjects, selectedObjectId) {
     if (!ctx || viewportW === 0 || viewportH === 0) return;
 
     const env = getEnvironmentConfig(levelNumber);
@@ -1356,6 +1357,17 @@
       Lighting.drawDynamicLighting(ctx, renderTime);
     } else {
       drawLightingZones(ctx, env, renderTime);
+    }
+    if (InteractiveObjects && Array.isArray(interactiveObjects)) {
+      for (let i = 0; i < interactiveObjects.length; i += 1) {
+        const obj = interactiveObjects[i];
+        InteractiveObjects.renderInteractiveObject(
+          ctx,
+          obj,
+          renderTime,
+          obj.id === selectedObjectId
+        );
+      }
     }
     if (Player && playerSnapshot) {
       Player.drawPlayer(ctx, playerSnapshot);

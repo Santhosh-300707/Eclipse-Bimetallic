@@ -405,6 +405,30 @@
             </div>
           </div>
 
+          <!-- Interactive Object Control Panel (Phase 11) -->
+          <aside id="object-panel" class="object-panel is-hidden" aria-label="Interactive mechanism control panel" hidden>
+            <header class="comp-header">
+              <div>
+                <p id="obj-panel-type" class="comp-eyebrow">Mechanism</p>
+                <h3 id="obj-panel-name" class="comp-title">Reflector Mirror</h3>
+              </div>
+              <button id="btn-close-obj" class="comp-close-btn" type="button" aria-label="Close object panel">&times;</button>
+            </header>
+            <p id="obj-panel-desc" class="obj-panel-desc"></p>
+            <div class="comp-stats">
+              <div class="comp-stat">
+                <span class="comp-label">State</span>
+                <span id="obj-panel-state" class="comp-badge">INACTIVE</span>
+              </div>
+              <div class="comp-stat">
+                <span class="comp-label">Readout</span>
+                <span id="obj-panel-info" class="comp-mono">--</span>
+              </div>
+            </div>
+            <div id="obj-panel-actions" class="obj-panel-actions"></div>
+            <p id="obj-panel-feedback" class="comp-feedback">Press action button or SPACE to interact.</p>
+          </aside>
+
           <!-- Bimetallic Component Control Panel (Phase 6) -->
           <aside id="component-panel" class="component-panel is-hidden" aria-label="Bimetallic component control panel" hidden>
             <header class="comp-header">
@@ -498,7 +522,7 @@
 
       <!-- Bottom Telemetry / Version Footer -->
       <footer class="bottom-bar" role="contentinfo">
-        <span class="footer-note">v1.0.0 &middot; Phase 10 Build</span>
+        <span class="footer-note">v1.1.0 &middot; Phase 11 Build</span>
         <span id="viewport-readout" class="footer-note footer-mono">Canvas -- &times; --</span>
       </footer>
     </div>
@@ -521,6 +545,7 @@
   <script src="js/bimetallicNetwork.js"></script>
   <script src="js/circuitLatch.js"></script>
   <script src="js/objectives.js"></script>
+  <script src="js/interactiveObjects.js"></script>
   <script src="js/environment.js"></script>
   <script src="js/renderer.js"></script>
   <script src="js/main.js"></script>

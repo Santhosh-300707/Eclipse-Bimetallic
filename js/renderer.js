@@ -594,7 +594,7 @@
     ctx.restore();
   }
 
-  function render(stateSnapshot, elapsedTime, playerSnapshot, activeInteractable, networkState, selectedComponentId) {
+  function render(stateSnapshot, elapsedTime, playerSnapshot, activeInteractable, networkState, selectedComponentId, interactiveObjects, selectedObjectId) {
     if (!ctx || viewportWidth === 0 || viewportHeight === 0) return;
 
     const width = viewportWidth;
@@ -608,7 +608,7 @@
       stateSnapshot &&
       stateSnapshot.mode === Config.MODES.ENVIRONMENT_PREVIEW
     ) {
-      Environment.render(ctx, width, height, selectedLevel, elapsedTime, animated, playerSnapshot, activeInteractable, networkState, selectedComponentId);
+      Environment.render(ctx, width, height, selectedLevel, elapsedTime, animated, playerSnapshot, activeInteractable, networkState, selectedComponentId, interactiveObjects, selectedObjectId);
       return;
     }
 

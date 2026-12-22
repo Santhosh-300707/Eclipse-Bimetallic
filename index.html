@@ -423,6 +423,16 @@
             </div>
 
             <p id="comp-feedback" class="comp-feedback">Adjust temperature to match target alignment.</p>
+
+            <div class="latch-actions">
+              <div class="latch-req-row">
+                <span id="latch-status-badge" class="comp-badge">LOCKED</span>
+                <span id="latch-req-text" class="comp-mono">Req: Temp · Align</span>
+              </div>
+              <button id="btn-activate-latch" class="menu-btn menu-btn-primary latch-activate-btn" type="button" disabled>
+                <span class="menu-btn-label">ACTIVATE LATCH</span>
+              </button>
+            </div>
           </aside>
         </div>
 
@@ -438,7 +448,7 @@
 
       <!-- Bottom Telemetry / Version Footer -->
       <footer class="bottom-bar" role="contentinfo">
-        <span class="footer-note">v0.8.0 &middot; Phase 08 Build</span>
+        <span class="footer-note">v0.9.0 &middot; Phase 09 Build</span>
         <span id="viewport-readout" class="footer-note footer-mono">Canvas -- &times; --</span>
       </footer>
     </div>
@@ -459,6 +469,7 @@
   <script src="js/input.js"></script>
   <script src="js/lighting.js"></script>
   <script src="js/bimetallicNetwork.js"></script>
+  <script src="js/circuitLatch.js"></script>
   <script src="js/environment.js"></script>
   <script src="js/renderer.js"></script>
   <script src="js/main.js"></script>

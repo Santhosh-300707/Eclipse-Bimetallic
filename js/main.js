@@ -8,6 +8,7 @@
   const Environment = namespace.Environment;
   const Lighting = namespace.Lighting;
   const BimetallicNetwork = namespace.BimetallicNetwork;
+  const CircuitLatch = namespace.CircuitLatch;
   const Player = namespace.Player;
   const GameState = namespace.GameState;
   const Input = namespace.Input;
@@ -150,6 +151,9 @@
     dom.compAlignTarget = Utils.getElement('comp-align-target');
     dom.compAlignMarker = Utils.getElement('comp-align-marker');
     dom.compFeedback = Utils.getElement('comp-feedback');
+    dom.latchStatusBadge = Utils.getElement('latch-status-badge');
+    dom.latchReqText = Utils.getElement('latch-req-text');
+    dom.btnActivateLatch = Utils.getElement('btn-activate-latch');
 
     // Feedback / footer
     dom.toastMessage = Utils.getElement('toast-message');
@@ -440,6 +444,9 @@
         levelNumber,
         Environment.getConfig(levelNumber)
       );
+      if (CircuitLatch && activeNetwork) {
+        activeNetwork.latches = CircuitLatch.buildLatchesForNetwork(activeNetwork, levelNumber);
+      }
       selectedComponentId = null;
     }
     return activeNetwork;
@@ -541,6 +548,39 @@
         dom.compFeedback.textContent = 'Increase temperature to bend relay toward target.';
       } else {
         dom.compFeedback.textContent = 'Decrease temperature to bend relay toward target.';
+      }
+    }
+
+    // Phase 9 Circuit Latch activation controls
+    if (CircuitLatch && Array.isArray(activeNetwork.latches)) {
+      const latch = activeNetwork.latches.find(function (l) {
+        return l.id === comp.id;
+      });
+      if (latch) {
+        if (dom.latchStatusBadge) {
+          dom.latchStatusBadge.textContent = latch.status;
+          dom.latchStatusBadge.className = 'comp-badge';
+          if (latch.status === 'ACTIVATED' || latch.status === 'READY' || latch.status === 'ACTIVATING') {
+            dom.latchStatusBadge.classList.add('is-active');
+          }
+        }
+        if (dom.latchReqText) {
+          dom.latchReqText.textContent =
+            'Light: ' + latch.requiredLightZone + (latch.requireNetworkComplete ? ' · Net' : '');
+        }
+        if (dom.btnActivateLatch) {
+          const canActivate = latch.status === 'READY';
+          dom.btnActivateLatch.disabled = !canActivate;
+          const lbl = dom.btnActivateLatch.querySelector('.menu-btn-label');
+          if (lbl) {
+            if (latch.status === 'ACTIVATED') lbl.textContent = 'ACTIVATED';
+            else if (latch.status === 'ACTIVATING') lbl.textContent = 'ACTIVATING...';
+            else lbl.textContent = 'ACTIVATE LATCH';
+          }
+        }
+        if (dom.compFeedback) {
+          dom.compFeedback.textContent = CircuitLatch.getLatchFeedback(latch, latch.lastValidation);
+        }
       }
     }
   }
@@ -770,6 +810,20 @@
       });
     }
 
+    if (dom.btnActivateLatch) {
+      dom.btnActivateLatch.addEventListener('click', function () {
+        const comp = getSelectedComponent();
+        if (!comp || !activeNetwork || !CircuitLatch || !Array.isArray(activeNetwork.latches)) return;
+        const latch = activeNetwork.latches.find(function (l) {
+          return l.id === comp.id;
+        });
+        if (latch && CircuitLatch.activateCircuitLatch(latch)) {
+          showToast('Activating ' + latch.name + '...');
+          syncComponentPanel();
+        }
+      });
+    }
+
     // Settings toggles
     if (dom.toggleSound) {
       dom.toggleSound.addEventListener('click', function () {
@@ -897,6 +951,17 @@
               BimetallicNetwork.updateBimetallicComponent(comp, deltaSeconds);
             }
             net.validation = BimetallicNetwork.validateNetwork(net.components, net.connections);
+            if (CircuitLatch && Array.isArray(net.latches)) {
+              for (let i = 0; i < net.latches.length; i += 1) {
+                const latch = net.latches[i];
+                const comp = net.components[i];
+                const prevStatus = latch.status;
+                CircuitLatch.updateLatchStatus(latch, comp, comp.lightZone || 'UMBRA', net, deltaSeconds);
+                if (prevStatus === 'ACTIVATING' && latch.status === 'ACTIVATED') {
+                  showToast(latch.name + ' Activated!');
+                }
+              }
+            }
             if (selectedComponentId) {
               syncComponentPanel();
             }

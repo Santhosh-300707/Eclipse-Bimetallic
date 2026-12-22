@@ -7,6 +7,7 @@
   const Player = namespace.Player;
   const BimetallicNetwork = namespace.BimetallicNetwork;
   const Lighting = namespace.Lighting;
+  const CircuitLatch = namespace.CircuitLatch;
 
   if (!Utils || !Config) {
     throw new Error('Utils and Config must be loaded before environment.js');
@@ -1346,6 +1347,9 @@
           renderTime,
           comp.id === selectedComponentId
         );
+        if (CircuitLatch && Array.isArray(networkState.latches) && networkState.latches[i]) {
+          CircuitLatch.drawLatchOverlay(ctx, networkState.latches[i], renderTime);
+        }
       }
     }
     if (Lighting) {

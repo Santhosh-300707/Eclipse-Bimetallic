@@ -1451,6 +1451,40 @@ kbd {
   color: var(--color-muted-grey);
 }
 
+.latch-actions {
+  margin-top: 0.85rem;
+  padding-top: 0.7rem;
+  border-top: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.latch-req-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.latch-activate-btn {
+  min-height: 38px;
+  padding: 0.5rem 1rem;
+  justify-content: center;
+  font-size: 0.74rem;
+  letter-spacing: 0.14em;
+  animation: none;
+}
+
+.latch-activate-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  box-shadow: none;
+  background: rgba(33, 22, 56, 0.7);
+  border-color: var(--border-subtle);
+  color: var(--color-muted-grey);
+}
+
 .toast-message {
   position: absolute;
   bottom: var(--space-3);

@@ -99,6 +99,11 @@
               <span class="menu-btn-label">CREDITS</span>
               <span class="menu-btn-arrow" aria-hidden="true">&#8250;</span>
             </button>
+
+            <button id="btn-stats" class="menu-btn menu-btn-secondary" type="button">
+              <span class="menu-btn-label">STATISTICS</span>
+              <span class="menu-btn-arrow" aria-hidden="true">&#8250;</span>
+            </button>
           </nav>
         </section>
 
@@ -347,6 +352,45 @@
               Reset Settings
             </button>
           </footer>
+        </section>
+
+        <!-- SUB-PANEL: STATISTICS & SAVE DATA (PHASE 16) -->
+        <section id="stats-panel" class="modal-card modal-wide is-hidden" role="dialog" aria-modal="true" aria-labelledby="stats-heading" hidden>
+          <header class="modal-header">
+            <div>
+              <p class="eyebrow-sm">Observatory Records</p>
+              <h2 id="stats-heading" class="modal-title">STATISTICS &amp; SAVE DATA</h2>
+            </div>
+            <button class="btn-back" type="button" data-action="close-panel" aria-label="Back to main menu">
+              &#8249; Back
+            </button>
+          </header>
+
+          <div class="stats-summary-grid">
+            <div class="comp-stat"><span class="comp-label">Playtime</span><span id="rec-playtime" class="comp-value">0m 0s</span></div>
+            <div class="comp-stat"><span class="comp-label">Levels Done</span><span id="rec-levels" class="comp-value comp-gold">0 / 5</span></div>
+            <div class="comp-stat"><span class="comp-label">Objectives</span><span id="rec-objectives" class="comp-value">0</span></div>
+            <div class="comp-stat"><span class="comp-label">Latches Active</span><span id="rec-latches" class="comp-value comp-gold">0</span></div>
+            <div class="comp-stat"><span class="comp-label">Puzzles Done</span><span id="rec-puzzles" class="comp-value">0</span></div>
+            <div class="comp-stat"><span class="comp-label">Achievements</span><span id="rec-achievements" class="comp-value comp-gold">0 / 7</span></div>
+          </div>
+
+          <p class="settings-category">Achievements</p>
+          <ul id="achievements-list" class="achievements-grid"></ul>
+
+          <p class="settings-category">Save Data Management</p>
+          <div class="save-mgmt-row">
+            <div class="save-mgmt-info">
+              <span id="save-last-time" class="comp-mono">Last Saved: Never</span>
+              <span id="save-completion-pct" class="comp-label">Overall Completion: 0%</span>
+            </div>
+            <div class="obj-panel-actions">
+              <button id="btn-export-save" class="obj-action-btn" type="button">Export JSON</button>
+              <button id="btn-import-save" class="obj-action-btn" type="button">Import JSON</button>
+              <input id="input-import-save" type="file" accept="application/json,.json" hidden>
+              <button id="btn-delete-save" class="obj-action-btn btn-danger-outline" type="button">Delete Save</button>
+            </div>
+          </div>
         </section>
 
         <!-- SUB-PANEL: CREDITS -->
@@ -631,6 +675,13 @@
           </aside>
         </div>
 
+        <!-- Achievement Notification Banner (Phase 16) -->
+        <div id="achievement-toast" class="achievement-toast is-hidden" role="status" aria-live="polite" hidden>
+          <span class="ach-eyebrow">Achievement Unlocked</span>
+          <strong id="ach-toast-title" class="ach-title">FIRST CONNECTION</strong>
+          <span id="ach-toast-desc" class="ach-desc">Activate the first circuit latch.</span>
+        </div>
+
         <!-- Toast Feedback -->
         <div id="toast-message" class="toast-message is-hidden" role="status" aria-live="polite" hidden></div>
 
@@ -677,7 +728,8 @@
 
       <!-- Bottom Telemetry / Version Footer -->
       <footer class="bottom-bar" role="contentinfo">
-        <span class="footer-note">v1.5.0 &middot; Phase 15 Build</span>
+        <span class="footer-note">v1.6.0 &middot; Phase 16 Build</span>
+        <span id="save-status-pill" class="footer-note footer-mono">SAVED</span>
         <span id="viewport-readout" class="footer-note footer-mono">Canvas -- &times; --</span>
       </footer>
     </div>
@@ -695,6 +747,7 @@
   <script src="js/levels.js"></script>
   <script src="js/player.js"></script>
   <script src="js/gameState.js"></script>
+  <script src="js/saveSystem.js"></script>
   <script src="js/input.js"></script>
   <script src="js/audio.js"></script>
   <script src="js/lighting.js"></script>

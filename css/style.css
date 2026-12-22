@@ -1742,6 +1742,115 @@ kbd {
   color: var(--color-soft-white);
 }
 
+/* Phase 16 Statistics, Achievements & Save Management */
+.stats-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.6rem;
+  margin-bottom: 1rem;
+}
+
+.achievements-grid {
+  list-style: none;
+  margin: 0.4rem 0 1rem;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.ach-card {
+  padding: 0.55rem 0.7rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  background: rgba(11, 16, 32, 0.7);
+  opacity: 0.55;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.ach-card.is-unlocked {
+  opacity: 1;
+  border-color: var(--border-gold);
+  background: rgba(33, 22, 56, 0.78);
+  box-shadow: var(--glow-gold-soft);
+}
+
+.ach-card-title {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--color-gold);
+}
+
+.ach-card-desc {
+  font-size: 0.68rem;
+  color: var(--color-muted-grey);
+}
+
+.save-mgmt-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin-top: 0.4rem;
+  padding: 0.75rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  background: rgba(11, 16, 32, 0.65);
+}
+
+.save-mgmt-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.btn-danger-outline {
+  border-color: rgba(217, 130, 91, 0.65);
+  color: #D9825B;
+}
+
+.achievement-toast {
+  position: absolute;
+  top: 56px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 14;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.12rem;
+  padding: 0.6rem 1.25rem;
+  border: 1px solid var(--border-gold-strong);
+  border-radius: var(--radius-md);
+  background: rgba(11, 16, 32, 0.94);
+  box-shadow: var(--glow-gold-strong);
+  pointer-events: none;
+  transition: opacity var(--t-fast), transform var(--t-fast);
+}
+
+.ach-eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-gold);
+}
+
+.ach-title {
+  font-size: 0.84rem;
+  letter-spacing: 0.08em;
+  color: var(--color-soft-white);
+}
+
+.ach-desc {
+  font-size: 0.7rem;
+  color: var(--color-muted-grey);
+}
+
 .toast-message {
   position: absolute;
   bottom: var(--space-3);

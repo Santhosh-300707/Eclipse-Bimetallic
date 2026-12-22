@@ -14,6 +14,7 @@
   const AdvancedPuzzles = namespace.AdvancedPuzzles;
   const Player = namespace.Player;
   const GameState = namespace.GameState;
+  const SaveSystem = namespace.SaveSystem;
   const Input = namespace.Input;
   const AudioMgr = namespace.Audio;
   const Renderer = namespace.Renderer;
@@ -27,6 +28,7 @@
   let rafId = null;
   let resizeRafId = null;
   let toastTimeoutId = null;
+  let achTimeoutId = null;
   let lastTimestamp = 0;
   let elapsedRenderTime = 0;
   let unsubscribeState = null;
@@ -36,6 +38,7 @@
   let puzzlePanelOpen = false;
   let levelElapsedSeconds = 0;
   let levelCompletionShown = false;
+  let fullSaveData = null;
 
   const SVG_NS = 'http://www.w3.org/2000/svg';
 
@@ -96,6 +99,7 @@
     dom.btnHowToPlay = Utils.getElement('btn-how-to-play');
     dom.btnSettings = Utils.getElement('btn-settings');
     dom.btnCredits = Utils.getElement('btn-credits');
+    dom.btnStats = Utils.getElement('btn-stats');
 
     // Panels
     dom.mainMenuPanel = Utils.getElement('main-menu-panel');
@@ -103,6 +107,7 @@
     dom.howToPlayPanel = Utils.getElement('how-to-play-panel');
     dom.settingsPanel = Utils.getElement('settings-panel');
     dom.creditsPanel = Utils.getElement('credits-panel');
+    dom.statsPanel = Utils.getElement('stats-panel');
     dom.sessionPanel = Utils.getElement('session-panel');
 
     // Level select elements
@@ -143,6 +148,25 @@
     dom.btnPauseSettings = Utils.getElement('btn-pause-settings');
     dom.btnPauseHowto = Utils.getElement('btn-pause-howto');
     dom.btnPauseMainmenu = Utils.getElement('btn-pause-mainmenu');
+
+    // Phase 16 Statistics, Achievements & Save Management elements
+    dom.saveStatusPill = Utils.getElement('save-status-pill');
+    dom.achToast = Utils.getElement('achievement-toast');
+    dom.achToastTitle = Utils.getElement('ach-toast-title');
+    dom.achToastDesc = Utils.getElement('ach-toast-desc');
+    dom.recPlaytime = Utils.getElement('rec-playtime');
+    dom.recLevels = Utils.getElement('rec-levels');
+    dom.recObjectives = Utils.getElement('rec-objectives');
+    dom.recLatches = Utils.getElement('rec-latches');
+    dom.recPuzzles = Utils.getElement('rec-puzzles');
+    dom.recAchievements = Utils.getElement('rec-achievements');
+    dom.achievementsList = Utils.getElement('achievements-list');
+    dom.saveLastTime = Utils.getElement('save-last-time');
+    dom.saveCompletionPct = Utils.getElement('save-completion-pct');
+    dom.btnExportSave = Utils.getElement('btn-export-save');
+    dom.btnImportSave = Utils.getElement('btn-import-save');
+    dom.inputImportSave = Utils.getElement('input-import-save');
+    dom.btnDeleteSave = Utils.getElement('btn-delete-save');
     dom.settingsFeedback = Utils.getElement('settings-feedback');
 
     // Session panel elements
@@ -366,6 +390,7 @@
     setPanelVisible(dom.howToPlayPanel, snapshot.mode === modes.HOW_TO_PLAY);
     setPanelVisible(dom.settingsPanel, snapshot.mode === modes.SETTINGS);
     setPanelVisible(dom.creditsPanel, snapshot.mode === modes.CREDITS);
+    setPanelVisible(dom.statsPanel, snapshot.mode === modes.STATS);
     setPanelVisible(dom.sessionPanel, snapshot.mode === modes.SESSION_READY);
     setPanelVisible(dom.envHud, snapshot.mode === modes.ENVIRONMENT_PREVIEW);
     setPanelVisible(
@@ -1068,6 +1093,13 @@
       });
     }
 
+    if (dom.btnStats) {
+      dom.btnStats.addEventListener('click', function () {
+        syncStatsPanel();
+        GameState.setMode(modes.STATS, modes.MAIN_MENU);
+      });
+    }
+
     // Generic close/back buttons
     const closeButtons = document.querySelectorAll('[data-action="close-panel"]');
     closeButtons.forEach(function (button) {
@@ -1374,9 +1406,59 @@
         selectedObjectId = null;
         puzzlePanelOpen = false;
         if (dom.restartConfirmBox) setPanelVisible(dom.restartConfirmBox, false);
+        performAutoSave();
         GameState.setPaused(false);
         GameState.setMode(modes.MAIN_MENU, modes.MAIN_MENU);
         if (AudioMgr) AudioMgr.playBackgroundMusic('menu');
+      });
+    }
+
+    if (dom.btnExportSave) {
+      dom.btnExportSave.addEventListener('click', function () {
+        if (!SaveSystem) return;
+        const json = SaveSystem.exportSaveData();
+        const blob = new Blob([json], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'umbra-penumbra-save.json';
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('Save exported as JSON');
+      });
+    }
+
+    if (dom.btnImportSave && dom.inputImportSave) {
+      dom.btnImportSave.addEventListener('click', function () {
+        dom.inputImportSave.click();
+      });
+      dom.inputImportSave.addEventListener('change', function () {
+        const file = dom.inputImportSave.files && dom.inputImportSave.files[0];
+        if (!file || !SaveSystem) return;
+        const reader = new FileReader();
+        reader.onload = function () {
+          const res = SaveSystem.importSaveData(String(reader.result || ''));
+          if (res.ok) {
+            fullSaveData = res.data;
+            SaveSystem.restoreGameState(res.data, GameState);
+            syncStatsPanel();
+            showToast('Save imported successfully');
+          } else {
+            showToast(res.reason || 'Invalid save file');
+          }
+        };
+        reader.readAsText(file);
+        dom.inputImportSave.value = '';
+      });
+    }
+
+    if (dom.btnDeleteSave) {
+      dom.btnDeleteSave.addEventListener('click', function () {
+        if (!SaveSystem) return;
+        SaveSystem.deleteSaveData();
+        fullSaveData = SaveSystem.createSaveData();
+        syncStatsPanel();
+        showToast('Save data cleared');
       });
     }
 
@@ -1407,6 +1489,94 @@
       playerSnapshot.y,
       Config.PLAYER_DEFAULTS.interactRadius
     );
+  }
+
+  function showAchievementToast(ach) {
+    if (!dom.achToast || !ach) return;
+    if (achTimeoutId !== null) {
+      global.clearTimeout(achTimeoutId);
+      achTimeoutId = null;
+    }
+    if (dom.achToastTitle) dom.achToastTitle.textContent = ach.title;
+    if (dom.achToastDesc) dom.achToastDesc.textContent = ach.desc;
+    if (AudioMgr) AudioMgr.playSoundEffect('stage_complete');
+    setPanelVisible(dom.achToast, true);
+    achTimeoutId = global.setTimeout(function () {
+      setPanelVisible(dom.achToast, false);
+      achTimeoutId = null;
+    }, 3200);
+  }
+
+  function performAutoSave() {
+    if (!SaveSystem) return;
+    if (dom.saveStatusPill) dom.saveStatusPill.textContent = 'SAVING...';
+    if (!fullSaveData) {
+      fullSaveData = SaveSystem.loadGame() || SaveSystem.createSaveData();
+    }
+    const snap = GameState.getSnapshot();
+    fullSaveData.currentLevel = snap.selectedLevel;
+    fullSaveData.unlockedLevels = snap.unlockedLevels;
+    fullSaveData.completedLevels = (snap.saveData && Array.isArray(snap.saveData.completedLevels))
+      ? snap.saveData.completedLevels.slice()
+      : fullSaveData.completedLevels;
+    fullSaveData.settings = { ...snap.settings };
+
+    const unlockedList = SaveSystem.checkAchievementConditions(fullSaveData);
+    const res = SaveSystem.saveGame(fullSaveData);
+    if (dom.saveStatusPill) {
+      dom.saveStatusPill.textContent = res.ok ? 'SAVED' : 'SAVE FAILED';
+    }
+    if (unlockedList.length > 0) {
+      showAchievementToast(unlockedList[0]);
+    }
+  }
+
+  function syncStatsPanel() {
+    if (!SaveSystem) return;
+    const data = fullSaveData || SaveSystem.loadGame() || SaveSystem.createSaveData();
+    const st = data.stats || {};
+    const totalSec = Math.round(st.totalPlaytimeSeconds || 0);
+    const mins = Math.floor(totalSec / 60);
+    const secs = totalSec % 60;
+
+    if (dom.recPlaytime) dom.recPlaytime.textContent = mins + 'm ' + secs + 's';
+    if (dom.recLevels) dom.recLevels.textContent = (data.completedLevels ? data.completedLevels.length : 0) + ' / 5';
+    if (dom.recObjectives) dom.recObjectives.textContent = String(st.objectivesCompleted || 0);
+    if (dom.recLatches) dom.recLatches.textContent = String(st.latchesActivated || 0);
+    if (dom.recPuzzles) dom.recPuzzles.textContent = String(st.puzzlesCompleted || 0);
+
+    const achs = Array.isArray(data.achievements) ? data.achievements : [];
+    const unlockedCount = achs.filter(function (a) { return a.unlocked; }).length;
+    if (dom.recAchievements) dom.recAchievements.textContent = unlockedCount + ' / ' + achs.length;
+
+    if (dom.achievementsList) {
+      const frag = document.createDocumentFragment();
+      achs.forEach(function (a) {
+        const li = document.createElement('li');
+        li.className = 'ach-card' + (a.unlocked ? ' is-unlocked' : '');
+        const t = document.createElement('span');
+        t.className = 'ach-card-title';
+        t.textContent = (a.unlocked ? '★ ' : '○ ') + a.title;
+        const d = document.createElement('span');
+        d.className = 'ach-card-desc';
+        d.textContent = a.desc;
+        li.appendChild(t);
+        li.appendChild(d);
+        frag.appendChild(li);
+      });
+      dom.achievementsList.innerHTML = '';
+      dom.achievementsList.appendChild(frag);
+    }
+
+    if (dom.saveLastTime) {
+      dom.saveLastTime.textContent = data.savedAt
+        ? 'Last Saved: ' + new Date(data.savedAt).toLocaleString()
+        : 'Last Saved: Never';
+    }
+    if (dom.saveCompletionPct) {
+      const pct = Math.round(((data.completedLevels ? data.completedLevels.length : 0) / 5) * 100);
+      dom.saveCompletionPct.textContent = 'Overall Completion: ' + pct + '%';
+    }
   }
 
   function syncObjectivesPanel() {
@@ -1571,6 +1741,9 @@
             }
             if (Objectives && Array.isArray(net.objectives)) {
               levelElapsedSeconds += deltaSeconds;
+              if (fullSaveData && fullSaveData.stats) {
+                fullSaveData.stats.totalPlaytimeSeconds += deltaSeconds;
+              }
               Objectives.updateObjectiveProgress(net.objectives, net, net.latches);
               syncObjectivesPanel();
             }
@@ -1636,6 +1809,11 @@
         renderCurrentFrame();
       }
     });
+
+    if (SaveSystem) {
+      fullSaveData = SaveSystem.loadGame() || SaveSystem.createSaveData();
+      SaveSystem.restoreGameState(fullSaveData, GameState);
+    }
 
     GameState.markInitialized();
     syncUi(GameState.getSnapshot());

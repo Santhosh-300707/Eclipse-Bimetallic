@@ -17,39 +17,131 @@
   const dom = {};
   let playerInstance = null;
   let rafId = null;
+  let resizeRafId = null;
+  let toastTimeoutId = null;
   let lastTimestamp = 0;
   let elapsedRenderTime = 0;
-  let fpsFrameCounter = 0;
-  let fpsSampleStart = 0;
   let unsubscribeState = null;
-  let resizeRafId = null;
+
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+
+  function createSvgIcon(unlocked) {
+    const svg = document.createElementNS(SVG_NS, 'svg');
+    svg.setAttribute('viewBox', '0 0 20 20');
+    svg.setAttribute('width', '13');
+    svg.setAttribute('height', '13');
+    svg.setAttribute('fill', 'none');
+    svg.setAttribute('stroke', 'currentColor');
+    svg.setAttribute('stroke-width', '1.7');
+    svg.setAttribute('aria-hidden', 'true');
+
+    if (unlocked) {
+      const circle = document.createElementNS(SVG_NS, 'circle');
+      circle.setAttribute('cx', '10');
+      circle.setAttribute('cy', '10');
+      circle.setAttribute('r', '5.2');
+      svg.appendChild(circle);
+
+      const core = document.createElementNS(SVG_NS, 'circle');
+      core.setAttribute('cx', '10');
+      core.setAttribute('cy', '10');
+      core.setAttribute('r', '1.8');
+      core.setAttribute('fill', 'currentColor');
+      core.setAttribute('stroke', 'none');
+      svg.appendChild(core);
+    } else {
+      const body = document.createElementNS(SVG_NS, 'rect');
+      body.setAttribute('x', '5');
+      body.setAttribute('y', '9');
+      body.setAttribute('width', '10');
+      body.setAttribute('height', '7.5');
+      body.setAttribute('rx', '1.6');
+      svg.appendChild(body);
+
+      const shackle = document.createElementNS(SVG_NS, 'path');
+      shackle.setAttribute('d', 'M7.2 9V6.8a2.8 2.8 0 0 1 5.6 0V9');
+      svg.appendChild(shackle);
+    }
+
+    return svg;
+  }
 
   function cacheElements() {
     dom.app = Utils.getElement('app');
     dom.canvas = Utils.getElement(Config.CANVAS.elementId);
     dom.statusLabel = Utils.getElement('status-label');
     dom.btnBrandHome = Utils.getElement('btn-brand-home');
-    dom.btnLevelsNav = Utils.getElement('btn-levels-nav');
     dom.btnPauseToggle = Utils.getElement('btn-pause-toggle');
-    dom.btnOpenLevels = Utils.getElement('btn-open-levels');
-    dom.btnInspectCanvas = Utils.getElement('btn-inspect-canvas');
-    dom.btnCloseLevels = Utils.getElement('btn-close-levels');
-    dom.btnShowTitle = Utils.getElement('btn-show-title');
-    dom.titlePanel = Utils.getElement('title-panel');
+    dom.pauseBtnText = Utils.getElement('pause-btn-text');
+
+    // Menu buttons
+    dom.btnNewGame = Utils.getElement('btn-new-game');
+    dom.btnContinue = Utils.getElement('btn-continue');
+    dom.continueMeta = Utils.getElement('continue-meta');
+    dom.btnLevelSelect = Utils.getElement('btn-level-select');
+    dom.btnHowToPlay = Utils.getElement('btn-how-to-play');
+    dom.btnSettings = Utils.getElement('btn-settings');
+    dom.btnCredits = Utils.getElement('btn-credits');
+
+    // Panels
+    dom.mainMenuPanel = Utils.getElement('main-menu-panel');
     dom.levelsPanel = Utils.getElement('levels-panel');
+    dom.howToPlayPanel = Utils.getElement('how-to-play-panel');
+    dom.settingsPanel = Utils.getElement('settings-panel');
+    dom.creditsPanel = Utils.getElement('credits-panel');
+    dom.sessionPanel = Utils.getElement('session-panel');
+
+    // Level select elements
     dom.levelsGrid = Utils.getElement('levels-grid');
-    dom.canvasViewPill = Utils.getElement('canvas-view-pill');
-    dom.pauseBanner = Utils.getElement('pause-banner');
     dom.detailCode = Utils.getElement('detail-code');
-    dom.detailStatus = Utils.getElement('detail-status');
+    dom.detailBadge = Utils.getElement('detail-badge');
     dom.detailTitle = Utils.getElement('detail-title');
     dom.detailSummary = Utils.getElement('detail-summary');
+    dom.detailHint = Utils.getElement('detail-hint');
+
+    // Settings elements
+    dom.toggleSound = Utils.getElement('toggle-sound');
+    dom.toggleMusic = Utils.getElement('toggle-music');
+    dom.toggleAnimations = Utils.getElement('toggle-animations');
+    dom.btnResetSettings = Utils.getElement('btn-reset-settings');
+    dom.settingsFeedback = Utils.getElement('settings-feedback');
+
+    // Session panel elements
+    dom.sessionEyebrow = Utils.getElement('session-eyebrow');
+    dom.sessionHeading = Utils.getElement('session-heading');
+    dom.sessionLevelTitle = Utils.getElement('session-level-title');
+    dom.sessionCopy = Utils.getElement('session-copy');
+    dom.sessionUnlockedCount = Utils.getElement('session-unlocked-count');
+    dom.btnSessionLevels = Utils.getElement('btn-session-levels');
+
+    // Feedback / footer
+    dom.toastMessage = Utils.getElement('toast-message');
+    dom.pauseBanner = Utils.getElement('pause-banner');
     dom.viewportReadout = Utils.getElement('viewport-readout');
-    dom.fpsReadout = Utils.getElement('fps-readout');
-    dom.activeNodeReadout = Utils.getElement('active-node-readout');
   }
 
-  function setPanelVisibility(element, visible) {
+  function showToast(message) {
+    if (!dom.toastMessage) return;
+
+    if (toastTimeoutId !== null) {
+      global.clearTimeout(toastTimeoutId);
+      toastTimeoutId = null;
+    }
+
+    dom.toastMessage.textContent = message;
+    dom.toastMessage.hidden = false;
+    requestAnimationFrame(function () {
+      dom.toastMessage.classList.remove('is-hidden');
+    });
+
+    toastTimeoutId = global.setTimeout(function () {
+      dom.toastMessage.classList.add('is-hidden');
+      dom.toastMessage.hidden = true;
+      toastTimeoutId = null;
+    }, 2200);
+  }
+
+  function setPanelVisible(element, visible) {
     if (!element) return;
     if (visible) {
       element.hidden = false;
@@ -62,106 +154,190 @@
     }
   }
 
-  function buildLevelBlueprintCards() {
+  function buildLevelCards() {
     if (!dom.levelsGrid) return;
     const levels = Levels.getAllLevels();
     const fragment = document.createDocumentFragment();
 
     levels.forEach(function (level) {
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.className = 'level-slot';
-      button.setAttribute('role', 'option');
-      button.setAttribute('data-level-number', String(level.number));
-      button.setAttribute('aria-selected', 'false');
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = 'level-card';
+      card.setAttribute('role', 'option');
+      card.setAttribute('data-level-number', String(level.number));
+      card.setAttribute('aria-selected', 'false');
 
       const topRow = document.createElement('span');
-      topRow.className = 'level-slot-top';
+      topRow.className = 'level-card-top';
 
-      const indexLabel = document.createElement('span');
-      indexLabel.className = 'level-slot-index';
-      indexLabel.textContent = Utils.padTwoDigits(level.number);
+      const numSpan = document.createElement('span');
+      numSpan.className = 'level-num';
+      numSpan.textContent = Utils.padTwoDigits(level.number);
 
-      const dot = document.createElement('span');
-      dot.className = 'level-slot-dot';
-      dot.setAttribute('aria-hidden', 'true');
+      const iconWrap = document.createElement('span');
+      iconWrap.className = 'level-icon';
+      iconWrap.appendChild(createSvgIcon(level.defaultUnlocked));
 
-      topRow.appendChild(indexLabel);
-      topRow.appendChild(dot);
+      topRow.appendChild(numSpan);
+      topRow.appendChild(iconWrap);
 
-      const titleLabel = document.createElement('span');
-      titleLabel.className = 'level-slot-title';
-      titleLabel.textContent = level.title;
+      const titleSpan = document.createElement('span');
+      titleSpan.className = 'level-card-title';
+      titleSpan.textContent = level.title;
 
-      const stateLabel = document.createElement('span');
-      stateLabel.className = 'level-slot-state';
-      stateLabel.textContent = 'Phase 2';
+      const badgeSpan = document.createElement('span');
+      badgeSpan.className = 'level-badge';
+      badgeSpan.textContent = level.defaultUnlocked ? 'Unlocked' : 'Locked';
 
-      button.appendChild(topRow);
-      button.appendChild(titleLabel);
-      button.appendChild(stateLabel);
+      card.appendChild(topRow);
+      card.appendChild(titleSpan);
+      card.appendChild(badgeSpan);
 
-      button.addEventListener('click', function () {
+      card.addEventListener('click', function () {
         GameState.selectLevel(level.number);
       });
 
-      fragment.appendChild(button);
+      fragment.appendChild(card);
     });
 
     dom.levelsGrid.innerHTML = '';
     dom.levelsGrid.appendChild(fragment);
   }
 
+  function syncSwitch(buttonEl, enabled) {
+    if (!buttonEl) return;
+    buttonEl.setAttribute('aria-checked', String(enabled));
+    const textEl = buttonEl.querySelector('.switch-text');
+    if (textEl) {
+      textEl.textContent = enabled ? 'On' : 'Off';
+    }
+  }
+
   function syncUi(snapshot) {
     if (!dom.app) return;
 
+    const modes = Config.MODES;
     dom.app.dataset.mode = snapshot.mode;
     dom.app.dataset.paused = String(snapshot.paused);
+    dom.app.dataset.animations = snapshot.settings.animationsEnabled ? 'on' : 'off';
 
-    const isTitle = snapshot.mode === Config.MODES.TITLE;
-    const isLevelSelect = snapshot.mode === Config.MODES.LEVEL_SELECT;
-    const isCanvasView = snapshot.mode === Config.MODES.CANVAS_VIEW;
+    // Panel visibility
+    setPanelVisible(dom.mainMenuPanel, snapshot.mode === modes.MAIN_MENU);
+    setPanelVisible(dom.levelsPanel, snapshot.mode === modes.LEVEL_SELECT);
+    setPanelVisible(dom.howToPlayPanel, snapshot.mode === modes.HOW_TO_PLAY);
+    setPanelVisible(dom.settingsPanel, snapshot.mode === modes.SETTINGS);
+    setPanelVisible(dom.creditsPanel, snapshot.mode === modes.CREDITS);
+    setPanelVisible(dom.sessionPanel, snapshot.mode === modes.SESSION_READY);
+    setPanelVisible(dom.pauseBanner, snapshot.paused);
 
-    setPanelVisibility(dom.titlePanel, isTitle);
-    setPanelVisibility(dom.levelsPanel, isLevelSelect);
-    setPanelVisibility(dom.canvasViewPill, isCanvasView);
-    setPanelVisibility(dom.pauseBanner, snapshot.paused);
-
-    if (dom.btnLevelsNav) {
-      dom.btnLevelsNav.setAttribute('aria-expanded', String(isLevelSelect));
-    }
-
+    // Pause button & top status pill
     if (dom.btnPauseToggle) {
-      dom.btnPauseToggle.textContent = snapshot.paused ? 'Resume' : 'Pause';
       dom.btnPauseToggle.setAttribute('aria-pressed', String(snapshot.paused));
+      dom.btnPauseToggle.setAttribute(
+        'aria-label',
+        snapshot.paused ? 'Resume background animation' : 'Pause background animation'
+      );
     }
-
+    if (dom.pauseBtnText) {
+      dom.pauseBtnText.textContent = snapshot.paused ? 'Resume' : 'Pause';
+    }
     if (dom.statusLabel) {
-      dom.statusLabel.textContent = snapshot.paused ? 'Loop Paused' : 'Phase 1 Active';
-    }
-
-    // Highlight active blueprint card and populate detail panel
-    const activeLevel = Levels.getLevelByNumber(snapshot.selectedLevel);
-    if (dom.levelsGrid) {
-      const cards = dom.levelsGrid.querySelectorAll('.level-slot');
-      cards.forEach(function (card) {
-        const number = Number(card.getAttribute('data-level-number'));
-        const selected = number === snapshot.selectedLevel;
-        card.classList.toggle('is-selected', selected);
-        card.setAttribute('aria-selected', String(selected));
-      });
-    }
-
-    if (activeLevel) {
-      if (dom.detailCode) dom.detailCode.textContent = activeLevel.code;
-      if (dom.detailStatus) dom.detailStatus.textContent = 'Pending Phase 2';
-      if (dom.detailTitle) dom.detailTitle.textContent = activeLevel.title;
-      if (dom.detailSummary) dom.detailSummary.textContent = activeLevel.summary;
-      if (dom.activeNodeReadout) {
-        dom.activeNodeReadout.textContent = 'Active Blueprint: ' + activeLevel.code;
+      if (snapshot.paused) {
+        dom.statusLabel.textContent = 'Motion Paused';
+      } else if (!snapshot.settings.animationsEnabled) {
+        dom.statusLabel.textContent = 'Static Mode';
+      } else {
+        dom.statusLabel.textContent = 'Phase 02 Menu';
       }
     }
 
+    // CONTINUE button state
+    if (dom.btnContinue) {
+      const canContinue = snapshot.hasSave;
+      dom.btnContinue.disabled = !canContinue;
+      dom.btnContinue.setAttribute('aria-disabled', String(!canContinue));
+      if (dom.continueMeta) {
+        dom.continueMeta.textContent = canContinue
+          ? 'LVL ' + Utils.padTwoDigits(snapshot.saveData.currentLevel)
+          : 'No Save';
+      }
+    }
+
+    // Level select cards & active detail
+    if (dom.levelsGrid) {
+      const cards = dom.levelsGrid.querySelectorAll('.level-card');
+      cards.forEach(function (card) {
+        const levelNum = Number(card.getAttribute('data-level-number'));
+        const unlocked = GameState.isLevelUnlocked(levelNum);
+        const selected = levelNum === snapshot.selectedLevel;
+
+        card.classList.toggle('is-selected', selected);
+        card.classList.toggle('is-locked', !unlocked);
+        card.setAttribute('aria-selected', String(selected));
+
+        const iconWrap = card.querySelector('.level-icon');
+        if (iconWrap && iconWrap.dataset.unlocked !== String(unlocked)) {
+          iconWrap.innerHTML = '';
+          iconWrap.appendChild(createSvgIcon(unlocked));
+          iconWrap.dataset.unlocked = String(unlocked);
+        }
+
+        const badge = card.querySelector('.level-badge');
+        if (badge) {
+          badge.classList.toggle('is-unlocked', unlocked);
+          badge.textContent = unlocked ? 'Unlocked' : 'Locked';
+        }
+      });
+    }
+
+    const activeLevel = Levels.getLevelByNumber(snapshot.selectedLevel);
+    if (activeLevel) {
+      const activeUnlocked = GameState.isLevelUnlocked(activeLevel.number);
+      if (dom.detailCode) dom.detailCode.textContent = activeLevel.code;
+      if (dom.detailTitle) dom.detailTitle.textContent = activeLevel.title;
+      if (dom.detailSummary) dom.detailSummary.textContent = activeLevel.summary;
+      if (dom.detailBadge) {
+        dom.detailBadge.classList.toggle('is-unlocked', activeUnlocked);
+        dom.detailBadge.textContent = activeUnlocked ? 'Unlocked' : 'Locked';
+      }
+      if (dom.detailHint) {
+        dom.detailHint.textContent = activeUnlocked
+          ? 'Visual selection preview — playable gameplay launches in Phase 3.'
+          : 'Locked chamber — progress through preceding levels once gameplay is added in Phase 3+.';
+      }
+    }
+
+    // Settings switches
+    syncSwitch(dom.toggleSound, snapshot.settings.soundEnabled);
+    syncSwitch(dom.toggleMusic, snapshot.settings.musicEnabled);
+    syncSwitch(dom.toggleAnimations, snapshot.settings.animationsEnabled);
+
+    // Session Ready view
+    if (snapshot.mode === modes.SESSION_READY && activeLevel) {
+      const isContinue = snapshot.sessionSource === 'continue';
+      if (dom.sessionEyebrow) {
+        dom.sessionEyebrow.textContent = isContinue
+          ? 'Saved Session Loaded'
+          : 'New Session Initialized';
+      }
+      if (dom.sessionHeading) dom.sessionHeading.textContent = activeLevel.code;
+      if (dom.sessionLevelTitle) dom.sessionLevelTitle.textContent = activeLevel.title;
+      if (dom.sessionCopy) {
+        dom.sessionCopy.textContent = isContinue
+          ? 'Your saved progress has been restored at ' +
+            activeLevel.code +
+            ' (' +
+            activeLevel.title +
+            '). Playable level mechanics arrive beginning in Phase 3.'
+          : 'A new game session and local progress save have been initialized at Level 01. Playable observatory levels arrive beginning in Phase 3.';
+      }
+      if (dom.sessionUnlockedCount) {
+        dom.sessionUnlockedCount.textContent =
+          snapshot.unlockedLevels + ' of ' + snapshot.totalLevels + ' Unlocked';
+      }
+    }
+
+    // Viewport footer telemetry
     if (dom.viewportReadout && snapshot.viewport.width > 0) {
       const dprLabel = Number.isInteger(snapshot.viewport.dpr)
         ? String(snapshot.viewport.dpr)
@@ -169,38 +345,27 @@
       dom.viewportReadout.textContent =
         'Canvas ' + snapshot.viewport.width + ' × ' + snapshot.viewport.height + ' · ' + dprLabel + 'x';
     }
-
-    if (dom.fpsReadout) {
-      dom.fpsReadout.textContent = snapshot.paused
-        ? 'PAUSED'
-        : snapshot.metrics.fps > 0
-          ? snapshot.metrics.fps + ' FPS'
-          : '-- FPS';
-    }
   }
 
   function handleKeyAction(code) {
     const snapshot = GameState.getSnapshot();
+    const modes = Config.MODES;
 
-    if (code === 'KeyP' || code === 'Escape') {
-      if (code === 'Escape' && snapshot.mode === Config.MODES.LEVEL_SELECT && !snapshot.paused) {
-        GameState.setMode(Config.MODES.TITLE);
+    if (code === 'Escape') {
+      if (snapshot.mode !== modes.MAIN_MENU) {
+        GameState.setMode(modes.MAIN_MENU);
         return;
       }
       GameState.togglePaused();
       return;
     }
 
-    if (code === 'KeyL') {
-      GameState.setMode(
-        snapshot.mode === Config.MODES.LEVEL_SELECT
-          ? Config.MODES.TITLE
-          : Config.MODES.LEVEL_SELECT
-      );
+    if (code === 'KeyP') {
+      GameState.togglePaused();
       return;
     }
 
-    if (snapshot.mode === Config.MODES.LEVEL_SELECT) {
+    if (snapshot.mode === modes.LEVEL_SELECT) {
       if (code === 'ArrowRight' || code === 'ArrowDown') {
         GameState.stepSelectedLevel(1);
       } else if (code === 'ArrowLeft' || code === 'ArrowUp') {
@@ -210,50 +375,114 @@
   }
 
   function bindUiEvents() {
+    const modes = Config.MODES;
+
     if (dom.btnBrandHome) {
       dom.btnBrandHome.addEventListener('click', function () {
-        GameState.setMode(Config.MODES.TITLE);
-      });
-    }
-
-    if (dom.btnLevelsNav) {
-      dom.btnLevelsNav.addEventListener('click', function () {
-        const current = GameState.getSnapshot().mode;
-        GameState.setMode(
-          current === Config.MODES.LEVEL_SELECT
-            ? Config.MODES.TITLE
-            : Config.MODES.LEVEL_SELECT
-        );
-      });
-    }
-
-    if (dom.btnOpenLevels) {
-      dom.btnOpenLevels.addEventListener('click', function () {
-        GameState.setMode(Config.MODES.LEVEL_SELECT);
-      });
-    }
-
-    if (dom.btnCloseLevels) {
-      dom.btnCloseLevels.addEventListener('click', function () {
-        GameState.setMode(Config.MODES.TITLE);
-      });
-    }
-
-    if (dom.btnInspectCanvas) {
-      dom.btnInspectCanvas.addEventListener('click', function () {
-        GameState.setMode(Config.MODES.CANVAS_VIEW);
-      });
-    }
-
-    if (dom.btnShowTitle) {
-      dom.btnShowTitle.addEventListener('click', function () {
-        GameState.setMode(Config.MODES.TITLE);
+        GameState.setMode(modes.MAIN_MENU);
       });
     }
 
     if (dom.btnPauseToggle) {
       dom.btnPauseToggle.addEventListener('click', function () {
         GameState.togglePaused();
+      });
+    }
+
+    // Main menu buttons
+    if (dom.btnNewGame) {
+      dom.btnNewGame.addEventListener('click', function () {
+        GameState.startNewGame();
+        showToast('New session initialized at Level 01');
+      });
+    }
+
+    if (dom.btnContinue) {
+      dom.btnContinue.addEventListener('click', function () {
+        if (GameState.continueGame()) {
+          showToast('Saved progress resumed');
+        }
+      });
+    }
+
+    if (dom.btnLevelSelect) {
+      dom.btnLevelSelect.addEventListener('click', function () {
+        GameState.setMode(modes.LEVEL_SELECT);
+      });
+    }
+
+    if (dom.btnHowToPlay) {
+      dom.btnHowToPlay.addEventListener('click', function () {
+        GameState.setMode(modes.HOW_TO_PLAY);
+      });
+    }
+
+    if (dom.btnSettings) {
+      dom.btnSettings.addEventListener('click', function () {
+        GameState.setMode(modes.SETTINGS);
+      });
+    }
+
+    if (dom.btnCredits) {
+      dom.btnCredits.addEventListener('click', function () {
+        GameState.setMode(modes.CREDITS);
+      });
+    }
+
+    // Generic close/back buttons
+    const closeButtons = document.querySelectorAll('[data-action="close-panel"]');
+    closeButtons.forEach(function (button) {
+      button.addEventListener('click', function () {
+        GameState.setMode(modes.MAIN_MENU);
+      });
+    });
+
+    if (dom.btnSessionLevels) {
+      dom.btnSessionLevels.addEventListener('click', function () {
+        GameState.setMode(modes.LEVEL_SELECT);
+      });
+    }
+
+    // Settings toggles
+    if (dom.toggleSound) {
+      dom.toggleSound.addEventListener('click', function () {
+        const next = !GameState.getSnapshot().settings.soundEnabled;
+        GameState.updateSetting('soundEnabled', next);
+        if (dom.settingsFeedback) {
+          dom.settingsFeedback.textContent = 'Sound Effects turned ' + (next ? 'On.' : 'Off.');
+        }
+      });
+    }
+
+    if (dom.toggleMusic) {
+      dom.toggleMusic.addEventListener('click', function () {
+        const next = !GameState.getSnapshot().settings.musicEnabled;
+        GameState.updateSetting('musicEnabled', next);
+        if (dom.settingsFeedback) {
+          dom.settingsFeedback.textContent = 'Music turned ' + (next ? 'On.' : 'Off.');
+        }
+      });
+    }
+
+    if (dom.toggleAnimations) {
+      dom.toggleAnimations.addEventListener('click', function () {
+        const next = !GameState.getSnapshot().settings.animationsEnabled;
+        GameState.updateSetting('animationsEnabled', next);
+        if (dom.settingsFeedback) {
+          dom.settingsFeedback.textContent = 'Animations turned ' + (next ? 'On.' : 'Off.');
+        }
+        Renderer.render(GameState.getSnapshot(), elapsedRenderTime);
+      });
+    }
+
+    if (dom.btnResetSettings) {
+      dom.btnResetSettings.addEventListener('click', function () {
+        GameState.resetSettings();
+        if (dom.settingsFeedback) {
+          dom.settingsFeedback.textContent = 'All settings restored to defaults.';
+        }
+        showToast('Settings reset to defaults');
+        Renderer.render(GameState.getSnapshot(), elapsedRenderTime);
       });
     }
   }
@@ -277,7 +506,6 @@
   function renderFrame(timestamp) {
     if (lastTimestamp === 0) {
       lastTimestamp = timestamp;
-      fpsSampleStart = timestamp;
     }
 
     const rawDelta = (timestamp - lastTimestamp) / 1000;
@@ -286,10 +514,10 @@
 
     const snapshot = GameState.getSnapshot();
 
-    if (!snapshot.paused) {
+    if (!snapshot.paused && snapshot.settings.animationsEnabled) {
       elapsedRenderTime += deltaSeconds;
 
-      // Architectural update hook (no-op in Phase 1)
+      // Phase 3+ player simulation hook (no-op in Phase 2)
       if (playerInstance) {
         playerInstance.update(deltaSeconds, Input.getSnapshot(), {
           width: Config.CANVAS.logicalWidth,
@@ -299,14 +527,6 @@
 
       GameState.recordFrame(deltaSeconds, elapsedRenderTime);
       Renderer.render(snapshot, elapsedRenderTime);
-
-      fpsFrameCounter += 1;
-      const elapsedSampleMs = timestamp - fpsSampleStart;
-      if (elapsedSampleMs >= Config.LOOP.metricsSampleIntervalMs) {
-        GameState.setFps((fpsFrameCounter * 1000) / elapsedSampleMs);
-        fpsFrameCounter = 0;
-        fpsSampleStart = timestamp;
-      }
     }
 
     rafId = requestAnimationFrame(renderFrame);
@@ -319,7 +539,7 @@
       throw new Error('Missing required #game-canvas element in index.html');
     }
 
-    buildLevelBlueprintCards();
+    buildLevelCards();
 
     const firstLevel = Levels.getLevelByNumber(1);
     playerInstance = Player.create(firstLevel ? firstLevel.spawn : undefined);
@@ -332,22 +552,20 @@
 
     unsubscribeState = GameState.subscribe(function (snapshot) {
       syncUi(snapshot);
-      // Ensure canvas immediately reflects selected blueprint node even when paused
-      if (snapshot.paused) {
+      if (snapshot.paused || !snapshot.settings.animationsEnabled) {
         Renderer.render(snapshot, elapsedRenderTime);
       }
     });
 
     GameState.markInitialized();
-    syncUi(GameState.getSnapshot());
-    Renderer.render(GameState.getSnapshot(), elapsedRenderTime);
+    const initialSnapshot = GameState.getSnapshot();
+    syncUi(initialSnapshot);
+    Renderer.render(initialSnapshot, elapsedRenderTime);
 
     global.addEventListener('resize', handleResize);
     document.addEventListener('visibilitychange', handleVisibilityChange);
 
     lastTimestamp = 0;
-    fpsFrameCounter = 0;
-    fpsSampleStart = 0;
     rafId = requestAnimationFrame(renderFrame);
   }
 
@@ -359,6 +577,10 @@
     if (resizeRafId !== null) {
       cancelAnimationFrame(resizeRafId);
       resizeRafId = null;
+    }
+    if (toastTimeoutId !== null) {
+      global.clearTimeout(toastTimeoutId);
+      toastTimeoutId = null;
     }
     if (typeof unsubscribeState === 'function') {
       unsubscribeState();

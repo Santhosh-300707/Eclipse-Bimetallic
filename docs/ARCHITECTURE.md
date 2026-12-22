@@ -1,56 +1,46 @@
-# Architecture Specification — Phase 1
+# Architecture Specification — Phase 2
 
 ## Overview
 
-**UMBRA–PENUMBRA: BIMETALLIC NETWORK** is a 2D HTML5 Canvas browser game designed around **exactly 5 playable levels**. Phase 1 establishes the project structure, design system, rendering loop, responsive viewport pipeline, central state management, input capture, and modular data schemas without implementing Phase 2+ gameplay mechanics.
+**UMBRA – PENUMBRA: BIMETALLIC NETWORK** is a 2D HTML5 Canvas browser game designed around **exactly 5 playable levels**. Phase 1 established the core architecture; **Phase 2** builds the observatory-themed main menu UI, navigation panels, persistent preferences, local save awareness, and the five-level selection preview without implementing Phase 3+ gameplay.
 
 ## Module Architecture
 
-Modules use strict-mode IIFEs attached to the single `window.UmbraPenumbra` namespace rather than ES modules (`type="module"`). This eliminates `file://` CORS failures when opening `index.html` locally while remaining clean, dependency-free, and compatible with static HTTP hosting (such as GitHub Pages).
+Modules use strict-mode IIFEs attached to `window.UmbraPenumbra` for zero-dependency compatibility across both `file://` and HTTP hosting.
 
 Load order (defined in `index.html`):
 
-1. `js/utils.js` — pure helpers (math, validation, `deepFreeze`, DOM lookup, DPR clamping).
-2. `js/config.js` — immutable constants, design palette tokens, canvas reference dimensions, loop clamps, game modes, and Phase 2+ player defaults.
-3. `js/levels.js` — validated, immutable registry of the 5 level slots (`NODE I` – `NODE V`).
-4. `js/player.js` — player entity data model and lifecycle skeleton (`create`, `reset`, `setPosition`, `update`, `getSnapshot`).
-5. `js/gameState.js` — central state container with subscriber notifications and transition guards.
-6. `js/input.js` — keyboard, pointer, and visibility/resize input manager with listener cleanup.
-7. `js/renderer.js` — DPR-aware HTML5 Canvas 2D renderer with fitted logical coordinate space (`1280 × 720`).
-8. `js/main.js` — application bootstrapper, `requestAnimationFrame` loop, UI event binding, and clean teardown.
+1. `js/utils.js` — pure helpers (math, validation, `deepFreeze`, DOM lookup, clamped DPR, seeded PRNG). *(Unchanged from Phase 1.)*
+2. `js/config.js` — immutable constants, palette tokens, storage keys, default settings, canvas layout breakpoints, and Phase 2 state modes.
+3. `js/levels.js` — validated, immutable registry of the 5 exact levels (`THE AWAKENING`, `SHADOW CHAMBER`, `SOLAR SHIFT`, `THE COMPLEX NETWORK`, `FINAL OBSERVATORY`).
+4. `js/player.js` — player entity skeleton and no-op Phase 3+ update hook. *(Unchanged from Phase 1.)*
+5. `js/gameState.js` — centralized pub-sub state manager with guarded `localStorage` persistence for `saveData` and `settings`.
+6. `js/input.js` — keyboard, pointer, and blur/cleanup input manager. *(Unchanged from Phase 1.)*
+7. `js/renderer.js` — DPR-aware HTML5 Canvas 2D observatory renderer (dome silhouette, telescope, open slit, golden volumetric sunlight beam, umbra/penumbra shading, starfield, floating dust motes, responsive readability scrim, and 5 orbital level markers).
+8. `js/main.js` — application bootstrapper, `requestAnimationFrame` loop, menu navigation, dynamic 5-level card builder, settings switches, and clean teardown.
 
-## State Modes (Phase 1)
+## State Modes (Phase 2)
 
 | Mode | Purpose |
 | --- | --- |
 | `BOOT` | Initial state prior to module initialization. |
-| `TITLE` | Displays the hero title card over the live eclipse canvas. |
-| `LEVEL_SELECT` | Displays the 5-level architecture blueprint selector and highlights the active node on canvas. |
-| `CANVAS_VIEW` | Minimizes center cards so the full responsive canvas can be inspected unobstructed. |
+| `MAIN_MENU` | Editorial observatory main menu with title and 6 navigation buttons. |
+| `LEVEL_SELECT` | Displays all 5 levels with locked/unlocked states and detail preview. |
+| `HOW_TO_PLAY` | Concise objective, umbra/penumbra, and navigation overview. |
+| `SETTINGS` | Persistent toggles for Sound Effects, Music, Animations, and Reset Settings. |
+| `CREDITS` | Title, development phase info, and technology credits. |
+| `SESSION_READY` | Confirms `NEW GAME` / `CONTINUE` session initialization (no fake gameplay). |
 
-Pause state (`paused: boolean`) operates orthogonally so the render loop can be paused or resumed from any interactive mode via the UI button or `P` / `Escape`.
+## Local Storage Keys
 
-## Five-Level Schema
+- `umbra_penumbra_settings_v1`: `{ soundEnabled, musicEnabled, animationsEnabled }`
+- `umbra_penumbra_save_v1`: `{ currentLevel, unlockedLevels, startedAt }`
 
-Every entry in `js/levels.js` conforms to:
-
-```js
-{
-  number: 1..5,
-  id: 'level-01'..'level-05',
-  code: 'NODE I'..'NODE V',
-  title: string,
-  summary: string,
-  status: 'pending', // Phase 1 scaffold; becomes playable in Phase 2+
-  bounds: { width, height },
-  spawn: { x, y },
-  entities: [],
-  mechanisms: [],
-  objectives: []
-}
-```
+All storage reads/writes are wrapped in `try/catch` so restricted browsing contexts degrade gracefully.
 
 ## Phase Boundaries
 
-- **Included in Phase 1:** Directory layout, design tokens, responsive UI shell, DPR canvas loop, state/input/player/level foundations, initial verification, Git commit.
-- **Deferred to Phase 2+:** Player movement/physics, collision detection, bimetallic mechanics, puzzles, level objectives, scoring, audio assets, and win/loss flows.
+- **Completed in Phase 1:** Directory layout, design tokens, modular architecture, DPR canvas loop, input/player/level foundations.
+- **Completed in Phase 2:** Atmospheric observatory canvas background, futuristic main menu UI, all 6 working menu buttons/screens, 5-level preview with locked/unlocked states, persistent settings, responsive desktop/tablet/mobile layouts.
+- **Deferred to Phase 3+:** Playable level geometry, player movement/physics, collision detection, light/shadow puzzles, audio playback assets, scoring, and progression unlocks.
+

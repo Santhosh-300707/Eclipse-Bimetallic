@@ -9,10 +9,10 @@
   }
 
   const Config = Utils.deepFreeze({
-    TITLE: 'UMBRA–PENUMBRA',
+    TITLE: 'UMBRA – PENUMBRA',
     SUBTITLE: 'BIMETALLIC NETWORK',
-    VERSION: '0.1.0',
-    PHASE: 1,
+    VERSION: '0.2.0',
+    PHASE: 2,
     TOTAL_LEVELS: 5,
 
     CANVAS: {
@@ -20,12 +20,24 @@
       logicalWidth: 1280,
       logicalHeight: 720,
       maxDpr: 2,
-      compactBreakpoint: 640
+      compactBreakpoint: 640,
+      desktopSplitBreakpoint: 980
     },
 
     LOOP: {
       maxDeltaSeconds: 0.05,
       metricsSampleIntervalMs: 500
+    },
+
+    STORAGE_KEYS: {
+      settings: 'umbra_penumbra_settings_v1',
+      saveData: 'umbra_penumbra_save_v1'
+    },
+
+    DEFAULT_SETTINGS: {
+      soundEnabled: true,
+      musicEnabled: true,
+      animationsEnabled: true
     },
 
     COLORS: {
@@ -35,27 +47,30 @@
       softWhite: '#F5F5F7',
       mutedGrey: '#A7A9B5',
 
-      // Derived translucent tokens for canvas rendering
-      gridLine: 'rgba(167, 169, 181, 0.06)',
-      gridMajor: 'rgba(245, 199, 106, 0.09)',
-      ringMuted: 'rgba(167, 169, 181, 0.22)',
-      ringGold: 'rgba(245, 199, 106, 0.36)',
-      goldGlowStrong: 'rgba(245, 199, 106, 0.55)',
-      goldGlowSoft: 'rgba(245, 199, 106, 0.14)',
-      purpleGlow: 'rgba(33, 22, 56, 0.85)',
-      nodeInactiveFill: 'rgba(11, 16, 32, 0.88)',
-      starlight: 'rgba(245, 245, 247, 0.55)',
-      bracket: 'rgba(245, 199, 106, 0.32)'
+      // Derived translucent tokens for observatory canvas rendering
+      skyMid: '#13112B',
+      horizonMist: 'rgba(33, 22, 56, 0.72)',
+      domeDark: '#0C0F1E',
+      domeMid: '#17142C',
+      domeUmbra: '#070A16',
+      domeRim: 'rgba(245, 199, 106, 0.42)',
+      domeRib: 'rgba(167, 169, 181, 0.14)',
+      ringMuted: 'rgba(167, 169, 181, 0.16)',
+      ringGold: 'rgba(245, 199, 106, 0.28)',
+      bracket: 'rgba(245, 199, 106, 0.24)'
     },
 
     MODES: {
       BOOT: 'BOOT',
-      TITLE: 'TITLE',
+      MAIN_MENU: 'MAIN_MENU',
       LEVEL_SELECT: 'LEVEL_SELECT',
-      CANVAS_VIEW: 'CANVAS_VIEW'
+      HOW_TO_PLAY: 'HOW_TO_PLAY',
+      SETTINGS: 'SETTINGS',
+      CREDITS: 'CREDITS',
+      SESSION_READY: 'SESSION_READY'
     },
 
-    // Structural player defaults prepared for Phase 2 implementation
+    // Structural player defaults preserved from Phase 1 for Phase 3+ gameplay
     PLAYER_DEFAULTS: {
       width: 32,
       height: 32,

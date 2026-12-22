@@ -1,16 +1,65 @@
 /* ==========================================================================
-   UMBRA–PENUMBRA: BIMETALLIC NETWORK
-   Responsive Layout Rules — Desktop, Tablet, and Mobile
+   UMBRA – PENUMBRA: BIMETALLIC NETWORK
+   Phase 2 — Responsive Breakpoints (Desktop, Laptop, Tablet, Mobile)
    ========================================================================== */
 
-/* Tablet Landscape & Compact Laptops */
-@media (max-width: 900px) {
+/* Laptop & Medium Screens */
+@media (max-width: 1180px) {
+  .menu-stage {
+    padding-left: 1rem;
+  }
+
+  .game-title {
+    font-size: clamp(1.9rem, 4.1vw, 3.1rem);
+  }
+}
+
+/* Tablet — Centered Menu Composition */
+@media (max-width: 979px) {
+  .stage-overlay {
+    justify-content: center;
+  }
+
+  .menu-stage {
+    align-items: center;
+    padding-left: 0;
+    text-align: center;
+  }
+
+  .title-block {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-bottom: var(--space-6);
+  }
+
+  .game-title {
+    justify-content: center;
+  }
+
+  .title-rule {
+    background: linear-gradient(90deg, transparent, rgba(245, 199, 106, 0.8), transparent);
+  }
+
+  .menu-nav {
+    max-width: 340px;
+  }
+
+  .menu-btn:hover:not(:disabled) {
+    transform: translateY(-2px);
+  }
+
   .levels-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
-  .levels-card {
-    max-width: 660px;
+  .levels-grid .level-card:nth-child(4),
+  .levels-grid .level-card:nth-child(5) {
+    min-height: 136px;
+  }
+
+  .info-grid {
+    grid-template-columns: 1fr;
   }
 }
 
@@ -20,63 +69,61 @@
     padding: var(--space-3) var(--space-4);
   }
 
-  .top-bar {
-    flex-wrap: wrap;
-    gap: var(--space-2);
-  }
-
-  .brand-title {
-    font-size: 0.78rem;
-    letter-spacing: 0.1em;
-  }
-
-  .brand-subtitle {
-    font-size: 0.62rem;
-    letter-spacing: 0.14em;
+  .brand-label {
+    display: none;
   }
 
   .status-pill {
     display: none;
   }
 
-  .hero-card {
-    padding: var(--space-8) var(--space-5) var(--space-6);
-    border-radius: var(--radius-md);
+  .title-block {
+    margin-bottom: var(--space-5);
   }
 
-  .hero-subtitle {
+  .eyebrow {
+    font-size: 0.64rem;
+    letter-spacing: 0.2em;
+    margin-bottom: var(--space-2);
+  }
+
+  .game-title {
+    font-size: clamp(1.55rem, 6.8vw, 2.2rem);
+    letter-spacing: 0.05em;
+  }
+
+  .game-subtitle {
+    font-size: 0.72rem;
+    letter-spacing: 0.28em;
+    margin-top: var(--space-2);
+  }
+
+  .title-rule {
+    width: 110px;
+    margin-top: var(--space-4);
+  }
+
+  .menu-nav {
+    max-width: 100%;
+    gap: 0.5rem;
+  }
+
+  .menu-btn {
+    min-height: 45px;
+    padding: 0.68rem 1.15rem;
     font-size: 0.78rem;
-    letter-spacing: 0.24em;
+    letter-spacing: 0.14em;
   }
 
-  .hero-description {
-    font-size: 0.9rem;
-  }
-
-  .hero-actions {
-    flex-direction: column;
-    align-items: stretch;
-    margin-top: var(--space-6);
-  }
-
-  .hero-meta {
-    gap: var(--space-2);
-    margin-top: var(--space-6);
-    padding-top: var(--space-4);
-  }
-
-  .meta-item dd {
-    font-size: 0.82rem;
-  }
-
-  .levels-card {
+  .modal-card {
     padding: var(--space-5) var(--space-4);
     border-radius: var(--radius-md);
   }
 
-  .panel-header {
+  .modal-header {
     align-items: center;
     margin-bottom: var(--space-4);
+    padding-bottom: var(--space-3);
   }
 
   .levels-grid {
@@ -84,14 +131,19 @@
     gap: var(--space-2);
   }
 
-  .levels-grid .level-slot:last-child {
+  .levels-grid .level-card:last-child {
     grid-column: span 2;
+    min-height: auto;
   }
 
-  .level-slot {
-    min-height: 96px;
+  .level-card {
+    min-height: 116px;
     padding: var(--space-3);
     gap: var(--space-2);
+  }
+
+  .level-card-title {
+    font-size: 0.78rem;
   }
 
   .level-detail {
@@ -99,86 +151,87 @@
     padding: var(--space-3) var(--space-4);
   }
 
+  .setting-row {
+    padding: var(--space-3);
+  }
+
+  .settings-footer {
+    flex-direction: column;
+    align-items: stretch;
+    text-align: center;
+    gap: var(--space-3);
+  }
+
+  .credit-item {
+    flex-direction: column;
+    gap: 0.2rem;
+  }
+
+  .credit-item dd {
+    text-align: left;
+  }
+
   .pause-banner {
     flex-direction: column;
     gap: 0.1rem;
-    padding: 0.45rem 0.95rem;
+    max-width: calc(100% - 1rem);
     text-align: center;
-    white-space: nowrap;
   }
 
   .bottom-bar {
-    flex-direction: column;
-    align-items: center;
-    gap: var(--space-2);
-    font-size: 0.66rem;
-  }
-
-  .telemetry-group {
-    padding: 0.28rem 0.65rem;
+    font-size: 0.62rem;
   }
 }
 
 /* Very Narrow Phones */
-@media (max-width: 390px) {
-  .brand-text {
-    display: none;
-  }
-
+@media (max-width: 380px) {
   .levels-grid {
     grid-template-columns: 1fr;
   }
 
-  .levels-grid .level-slot:last-child {
+  .levels-grid .level-card:last-child {
     grid-column: auto;
   }
 
-  .level-slot {
+  .level-card {
     min-height: auto;
-    flex-direction: row;
-    align-items: center;
-  }
-
-  .level-slot-top {
-    width: auto;
-  }
-
-  .level-slot-state {
-    display: none;
   }
 }
 
-/* Short Viewport Heights (Landscape Mobile) */
-@media (max-height: 540px) {
+/* Short Viewports (Landscape Mobile) */
+@media (max-height: 580px) {
   .ui-layer {
     padding: var(--space-2) var(--space-4);
   }
 
-  .hero-card {
-    padding: var(--space-5) var(--space-6);
+  .title-block {
+    margin-bottom: var(--space-4);
   }
 
-  .hero-actions {
-    flex-direction: row;
-    margin-top: var(--space-4);
+  .game-title {
+    font-size: clamp(1.5rem, 3.6vw, 2.2rem);
   }
 
-  .hero-meta {
-    margin-top: var(--space-4);
-    padding-top: var(--space-3);
+  .menu-nav {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.45rem;
+    max-width: 520px;
   }
 
-  .hero-description {
-    margin-top: var(--space-3);
+  .menu-btn {
+    min-height: 40px;
+    padding: 0.5rem 0.9rem;
+    font-size: 0.72rem;
   }
 }
 
-/* Reduced Motion Respect */
+/* System Reduced Motion Preference */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
-    transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
   }
 }

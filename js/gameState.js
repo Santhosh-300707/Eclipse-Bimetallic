@@ -11,22 +11,68 @@
   }
 
   const VALID_MODES = new Set(Object.values(Config.MODES));
+  const VALID_SETTINGS = new Set(Object.keys(Config.DEFAULT_SETTINGS));
+
+  function readStorage(key) {
+    try {
+      const raw = global.localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : null;
+    } catch (_error) {
+      return null;
+    }
+  }
+
+  function writeStorage(key, value) {
+    try {
+      global.localStorage.setItem(key, JSON.stringify(value));
+      return true;
+    } catch (_error) {
+      return false;
+    }
+  }
+
+  function loadSettings() {
+    const defaults = Config.DEFAULT_SETTINGS;
+    const saved = readStorage(Config.STORAGE_KEYS.settings);
+    if (!saved || typeof saved !== 'object') {
+      return { ...defaults };
+    }
+    return {
+      soundEnabled: typeof saved.soundEnabled === 'boolean' ? saved.soundEnabled : defaults.soundEnabled,
+      musicEnabled: typeof saved.musicEnabled === 'boolean' ? saved.musicEnabled : defaults.musicEnabled,
+      animationsEnabled: typeof saved.animationsEnabled === 'boolean' ? saved.animationsEnabled : defaults.animationsEnabled
+    };
+  }
+
+  function loadSaveData() {
+    const saved = readStorage(Config.STORAGE_KEYS.saveData);
+    if (!saved || typeof saved !== 'object') {
+      return null;
+    }
+    const levelNumber = Levels.isValidLevelNumber(saved.currentLevel) ? saved.currentLevel : 1;
+    const unlockedCount = Levels.isValidLevelNumber(saved.unlockedLevels)
+      ? saved.unlockedLevels
+      : 1;
+    return {
+      currentLevel: levelNumber,
+      unlockedLevels: unlockedCount,
+      startedAt: typeof saved.startedAt === 'string' ? saved.startedAt : new Date().toISOString()
+    };
+  }
 
   function createInitialState() {
-    const levelProgress = Levels.getAllLevels().map(function (level) {
-      return {
-        levelNumber: level.number,
-        id: level.id,
-        status: level.status
-      };
-    });
+    const saveData = loadSaveData();
+    const settings = loadSettings();
 
     return {
       mode: Config.MODES.BOOT,
       paused: false,
       initialized: false,
-      selectedLevel: 1,
+      selectedLevel: saveData ? saveData.currentLevel : 1,
       totalLevels: Levels.getLevelCount(),
+      sessionSource: null, // 'new' | 'continue' | null
+      saveData,
+      settings,
       viewport: {
         width: 0,
         height: 0,
@@ -38,13 +84,25 @@
         deltaTime: 0,
         elapsedTime: 0,
         frameCount: 0
-      },
-      levelProgress
+      }
     };
   }
 
   const state = createInitialState();
   const listeners = new Set();
+
+  function getUnlockedLevelCount() {
+    return state.saveData ? state.saveData.unlockedLevels : 1;
+  }
+
+  function isLevelUnlocked(levelNumber) {
+    if (!Levels.isValidLevelNumber(levelNumber)) return false;
+    return levelNumber <= getUnlockedLevelCount();
+  }
+
+  function hasSaveData() {
+    return state.saveData !== null;
+  }
 
   function getSnapshot() {
     return {
@@ -53,11 +111,13 @@
       initialized: state.initialized,
       selectedLevel: state.selectedLevel,
       totalLevels: state.totalLevels,
+      sessionSource: state.sessionSource,
+      hasSave: state.saveData !== null,
+      saveData: state.saveData ? { ...state.saveData } : null,
+      unlockedLevels: getUnlockedLevelCount(),
+      settings: { ...state.settings },
       viewport: { ...state.viewport },
-      metrics: { ...state.metrics },
-      levelProgress: state.levelProgress.map(function (entry) {
-        return { ...entry };
-      })
+      metrics: { ...state.metrics }
     };
   }
 
@@ -81,7 +141,7 @@
   function markInitialized() {
     if (state.initialized) return;
     state.initialized = true;
-    state.mode = Config.MODES.TITLE;
+    state.mode = Config.MODES.MAIN_MENU;
     notify('initialized');
   }
 
@@ -91,6 +151,53 @@
     }
     state.mode = nextMode;
     notify('mode');
+    return true;
+  }
+
+  function startNewGame() {
+    const freshSave = {
+      currentLevel: 1,
+      unlockedLevels: 1,
+      startedAt: new Date().toISOString()
+    };
+    state.saveData = freshSave;
+    state.selectedLevel = 1;
+    state.sessionSource = 'new';
+    writeStorage(Config.STORAGE_KEYS.saveData, freshSave);
+    state.mode = Config.MODES.SESSION_READY;
+    notify('newGame');
+    return true;
+  }
+
+  function continueGame() {
+    if (!state.saveData) {
+      return false;
+    }
+    state.selectedLevel = state.saveData.currentLevel;
+    state.sessionSource = 'continue';
+    state.mode = Config.MODES.SESSION_READY;
+    notify('continueGame');
+    return true;
+  }
+
+  function updateSetting(key, value) {
+    if (!VALID_SETTINGS.has(key)) {
+      return false;
+    }
+    const boolValue = Boolean(value);
+    if (state.settings[key] === boolValue) {
+      return false;
+    }
+    state.settings[key] = boolValue;
+    writeStorage(Config.STORAGE_KEYS.settings, state.settings);
+    notify('settings');
+    return true;
+  }
+
+  function resetSettings() {
+    state.settings = { ...Config.DEFAULT_SETTINGS };
+    writeStorage(Config.STORAGE_KEYS.settings, state.settings);
+    notify('settingsReset');
     return true;
   }
 
@@ -119,7 +226,7 @@
 
   function stepSelectedLevel(delta) {
     const count = state.totalLevels;
-    const next = ((state.selectedLevel - 1 + delta) % count + count) % count + 1;
+    const next = (((state.selectedLevel - 1 + delta) % count) + count) % count + 1;
     return selectLevel(next);
   }
 
@@ -145,10 +252,6 @@
     return true;
   }
 
-  /**
-   * Updates live render-loop metrics without broadcasting noisy DOM updates
-   * on every animation frame.
-   */
   function recordFrame(deltaTime, elapsedTime) {
     state.metrics.deltaTime = deltaTime;
     state.metrics.elapsedTime = elapsedTime;
@@ -173,6 +276,12 @@
     subscribe,
     markInitialized,
     setMode,
+    startNewGame,
+    continueGame,
+    hasSaveData,
+    isLevelUnlocked,
+    updateSetting,
+    resetSettings,
     setPaused,
     togglePaused,
     selectLevel,

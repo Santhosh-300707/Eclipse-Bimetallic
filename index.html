@@ -4,25 +4,25 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#0B1020">
-  <meta name="description" content="UMBRA–PENUMBRA: BIMETALLIC NETWORK — a 2D HTML5 Canvas browser game architected for five playable levels.">
-  <title>UMBRA–PENUMBRA: BIMETALLIC NETWORK</title>
+  <meta name="description" content="UMBRA – PENUMBRA: BIMETALLIC NETWORK — atmospheric 2D observatory browser game built with HTML5 Canvas.">
+  <title>UMBRA – PENUMBRA: BIMETALLIC NETWORK</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230B1020'/%3E%3Ccircle cx='32' cy='32' r='19' fill='%23211638' stroke='%23F5C76A' stroke-width='2.5'/%3E%3Ccircle cx='36' cy='30' r='14' fill='%230B1020'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/responsive.css">
 </head>
 <body>
-  <div id="app" class="app-shell" data-mode="BOOT" data-paused="false">
-    <!-- Full-viewport HTML5 Canvas layer -->
-    <canvas id="game-canvas" class="game-canvas" aria-label="UMBRA–PENUMBRA: BIMETALLIC NETWORK rendering canvas" tabindex="0">
+  <div id="app" class="app-shell" data-mode="BOOT" data-paused="false" data-animations="on">
+    <!-- Full-viewport Observatory Canvas -->
+    <canvas id="game-canvas" class="game-canvas" aria-label="Atmospheric astronomical observatory background canvas" tabindex="0">
       Your browser does not support the HTML5 Canvas element.
     </canvas>
 
-    <!-- Non-interactive UI overlay shell -->
+    <!-- UI Layer -->
     <div class="ui-layer">
-      <!-- Top Navigation Bar -->
+      <!-- Top Minimal Bar -->
       <header class="top-bar" role="banner">
-        <button id="btn-brand-home" class="brand-mark" type="button" aria-label="Return to title view">
-          <svg class="brand-icon" viewBox="0 0 36 36" width="28" height="28" aria-hidden="true">
+        <button id="btn-brand-home" class="brand-mark" type="button" aria-label="Return to main menu">
+          <svg class="brand-icon" viewBox="0 0 36 36" width="26" height="26" aria-hidden="true">
             <defs>
               <radialGradient id="penumbraGlow" cx="50%" cy="50%" r="50%">
                 <stop offset="55%" stop-color="#F5C76A" stop-opacity="0.45"/>
@@ -33,129 +33,320 @@
             <circle cx="18" cy="18" r="11.5" fill="#211638" stroke="#F5C76A" stroke-width="1.6"/>
             <circle cx="20.5" cy="16.8" r="8.8" fill="#0B1020"/>
           </svg>
-          <span class="brand-text">
-            <span class="brand-title">UMBRA–PENUMBRA</span>
-            <span class="brand-subtitle">Bimetallic Network</span>
-          </span>
+          <span class="brand-label">Observatory Build</span>
         </button>
 
-        <nav class="top-actions" aria-label="Primary actions">
-          <span id="status-pill" class="status-pill" role="status" aria-live="polite">
+        <div class="top-controls" aria-label="Quick controls">
+          <span id="save-indicator" class="status-pill" role="status" aria-live="polite">
             <span class="status-dot" aria-hidden="true"></span>
-            <span id="status-label">Initializing</span>
+            <span id="status-label">Phase 02 Menu</span>
           </span>
-          <button id="btn-levels-nav" class="btn btn-ghost btn-compact" type="button" aria-controls="levels-panel" aria-expanded="false">
-            Levels (5)
+          <button id="btn-pause-toggle" class="icon-btn" type="button" aria-pressed="false" aria-label="Pause background animation">
+            <svg viewBox="0 0 20 20" width="14" height="14" aria-hidden="true">
+              <rect x="5" y="4" width="3.5" height="12" rx="1" fill="currentColor"/>
+              <rect x="11.5" y="4" width="3.5" height="12" rx="1" fill="currentColor"/>
+            </svg>
+            <span id="pause-btn-text">Pause</span>
           </button>
-          <button id="btn-pause-toggle" class="btn btn-ghost btn-compact" type="button" aria-pressed="false">
-            Pause
-          </button>
-        </nav>
+        </div>
       </header>
 
-      <!-- Main Stage Overlay -->
+      <!-- Main Stage -->
       <main class="stage-overlay" role="main">
-        <!-- Title / Hero Card -->
-        <section id="title-panel" class="glass-card hero-card" aria-labelledby="game-heading">
-          <p class="eyebrow">Phase 01 &middot; Architecture Foundation</p>
-          <h1 id="game-heading" class="hero-title">
-            UMBRA<span class="hero-dash">–</span>PENUMBRA
-          </h1>
-          <p class="hero-subtitle">Bimetallic Network</p>
-          <p class="hero-description">
-            Modular HTML5 Canvas foundation engineered for a five-level eclipse network experience.
-          </p>
-          <div class="hero-actions">
-            <button id="btn-open-levels" class="btn btn-primary" type="button">
-              View 5-Level Blueprint
-            </button>
-            <button id="btn-inspect-canvas" class="btn btn-secondary" type="button">
-              Inspect Canvas
-            </button>
+        <!-- MAIN MENU VIEW -->
+        <section id="main-menu-panel" class="menu-stage" aria-labelledby="game-heading">
+          <div class="title-block">
+            <p class="eyebrow">
+              <span class="eyebrow-diamond" aria-hidden="true"></span>
+              <span>Bimetallic Observatory</span>
+            </p>
+            <h1 id="game-heading" class="game-title">
+              <span class="title-light">UMBRA</span>
+              <span class="title-dash" aria-hidden="true">–</span>
+              <span class="title-light">PENUMBRA</span>
+            </h1>
+            <p class="game-subtitle">BIMETALLIC NETWORK</p>
+            <div class="title-rule" aria-hidden="true"></div>
           </div>
-          <dl class="hero-meta" aria-label="Build summary">
-            <div class="meta-item">
-              <dt>Architecture</dt>
-              <dd>8 Modules</dd>
-            </div>
-            <div class="meta-item">
-              <dt>Planned Levels</dt>
-              <dd>5 Nodes</dd>
-            </div>
-            <div class="meta-item">
-              <dt>Renderer</dt>
-              <dd>Canvas 2D</dd>
-            </div>
-          </dl>
+
+          <nav class="menu-nav" aria-label="Main menu">
+            <button id="btn-new-game" class="menu-btn menu-btn-primary" type="button">
+              <span class="menu-btn-label">NEW GAME</span>
+              <span class="menu-btn-meta" aria-hidden="true">Start</span>
+            </button>
+
+            <button id="btn-continue" class="menu-btn menu-btn-secondary" type="button" disabled aria-disabled="true">
+              <span class="menu-btn-label">CONTINUE</span>
+              <span id="continue-meta" class="menu-btn-meta">No Save</span>
+            </button>
+
+            <button id="btn-level-select" class="menu-btn menu-btn-secondary" type="button">
+              <span class="menu-btn-label">LEVEL SELECT</span>
+              <span class="menu-btn-meta">05</span>
+            </button>
+
+            <button id="btn-how-to-play" class="menu-btn menu-btn-secondary" type="button">
+              <span class="menu-btn-label">HOW TO PLAY</span>
+              <span class="menu-btn-arrow" aria-hidden="true">&#8250;</span>
+            </button>
+
+            <button id="btn-settings" class="menu-btn menu-btn-secondary" type="button">
+              <span class="menu-btn-label">SETTINGS</span>
+              <span class="menu-btn-arrow" aria-hidden="true">&#8250;</span>
+            </button>
+
+            <button id="btn-credits" class="menu-btn menu-btn-secondary" type="button">
+              <span class="menu-btn-label">CREDITS</span>
+              <span class="menu-btn-arrow" aria-hidden="true">&#8250;</span>
+            </button>
+          </nav>
         </section>
 
-        <!-- Five-Level Blueprint Panel -->
-        <section id="levels-panel" class="glass-card levels-card is-hidden" aria-labelledby="levels-heading" hidden>
-          <header class="panel-header">
+        <!-- SUB-PANEL: LEVEL SELECT (EXACTLY 5 LEVELS) -->
+        <section id="levels-panel" class="modal-card modal-wide is-hidden" role="dialog" aria-modal="true" aria-labelledby="levels-heading" hidden>
+          <header class="modal-header">
             <div>
-              <p class="eyebrow">Level Registry &middot; Exact Count Verified</p>
-              <h2 id="levels-heading" class="panel-title">Five-Level Architecture Blueprint</h2>
+              <p class="eyebrow-sm">Observatory Archives</p>
+              <h2 id="levels-heading" class="modal-title">LEVEL SELECT</h2>
             </div>
-            <button id="btn-close-levels" class="btn btn-ghost btn-compact" type="button" aria-label="Close level blueprint and return to title">
-              Close
+            <button class="btn-back" type="button" data-action="close-panel" aria-label="Back to main menu">
+              &#8249; Back
             </button>
           </header>
 
-          <div id="levels-grid" class="levels-grid" role="listbox" aria-label="Five planned levels">
-            <!-- Populated cleanly from js/levels.js -->
+          <div id="levels-grid" class="levels-grid" role="listbox" aria-label="Five game levels">
+            <!-- Dynamically populated from js/levels.js -->
           </div>
 
           <div id="level-detail" class="level-detail" aria-live="polite">
-            <div class="level-detail-header">
-              <span id="detail-code" class="detail-code">NODE I</span>
-              <span id="detail-status" class="badge-pending">Pending Phase 2</span>
+            <div class="level-detail-top">
+              <span id="detail-code" class="detail-code">LEVEL 01</span>
+              <span id="detail-badge" class="level-badge is-unlocked">Unlocked</span>
             </div>
-            <h3 id="detail-title" class="detail-title">First Alignment</h3>
+            <h3 id="detail-title" class="detail-title">THE AWAKENING</h3>
             <p id="detail-summary" class="detail-summary"></p>
-            <p class="detail-note">
-              Playable mechanics, entities, and objectives are intentionally deferred until Phase 2. Selecting a node highlights its orbital position on the canvas.
+            <p id="detail-hint" class="detail-hint">
+              Visual level selection preview — playable gameplay will be developed in later phases.
             </p>
           </div>
         </section>
 
-        <!-- Minimal Canvas View Control -->
-        <div id="canvas-view-pill" class="canvas-view-pill is-hidden" hidden>
-          <button id="btn-show-title" class="btn btn-secondary btn-compact" type="button">
-            Show Title Card
-          </button>
-        </div>
+        <!-- SUB-PANEL: HOW TO PLAY -->
+        <section id="how-to-play-panel" class="modal-card is-hidden" role="dialog" aria-modal="true" aria-labelledby="howto-heading" hidden>
+          <header class="modal-header">
+            <div>
+              <p class="eyebrow-sm">Field Manual</p>
+              <h2 id="howto-heading" class="modal-title">HOW TO PLAY</h2>
+            </div>
+            <button class="btn-back" type="button" data-action="close-panel" aria-label="Back to main menu">
+              &#8249; Back
+            </button>
+          </header>
+
+          <div class="info-grid">
+            <article class="info-tile">
+              <div class="info-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6">
+                  <circle cx="12" cy="12" r="8"/>
+                  <path d="M12 4a8 8 0 0 0 0 16" fill="rgba(245,199,106,0.22)" stroke="none"/>
+                  <circle cx="12" cy="12" r="2.2" fill="currentColor"/>
+                </svg>
+              </div>
+              <h3 class="info-title">Objective</h3>
+              <p class="info-copy">
+                Traverse all five chambers of the observatory and restore alignment between golden sunlight and deep umbra shadow across the bimetallic network.
+              </p>
+            </article>
+
+            <article class="info-tile">
+              <div class="info-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6">
+                  <path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/>
+                  <circle cx="12" cy="12" r="4"/>
+                </svg>
+              </div>
+              <h3 class="info-title">Light &amp; Shadow</h3>
+              <p class="info-copy">
+                Each chamber pairs luminous penumbra beams with shadowed umbra paths. Understanding how the network responds to light unlocks progression.
+              </p>
+            </article>
+
+            <article class="info-tile">
+              <div class="info-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6">
+                  <rect x="4" y="6" width="16" height="12" rx="2.5"/>
+                  <path d="M8 10h2M12 10h4M8 14h8"/>
+                </svg>
+              </div>
+              <h3 class="info-title">Navigation</h3>
+              <p class="info-copy">
+                Use mouse, touch, or arrow keys to browse levels. Press <kbd>Esc</kbd> to return to the main menu and <kbd>P</kbd> to pause ambient motion.
+              </p>
+            </article>
+          </div>
+
+          <p class="panel-footnote">
+            Progress across the five observatory levels saves locally once gameplay launches in upcoming phases.
+          </p>
+        </section>
+
+        <!-- SUB-PANEL: SETTINGS -->
+        <section id="settings-panel" class="modal-card modal-narrow is-hidden" role="dialog" aria-modal="true" aria-labelledby="settings-heading" hidden>
+          <header class="modal-header">
+            <div>
+              <p class="eyebrow-sm">Preferences</p>
+              <h2 id="settings-heading" class="modal-title">SETTINGS</h2>
+            </div>
+            <button class="btn-back" type="button" data-action="close-panel" aria-label="Back to main menu">
+              &#8249; Back
+            </button>
+          </header>
+
+          <div class="settings-list">
+            <div class="setting-row">
+              <div class="setting-info">
+                <span class="setting-name" id="label-sound">Sound Effects</span>
+                <span class="setting-desc">Interface and environmental audio cues</span>
+              </div>
+              <button id="toggle-sound" class="switch-btn" type="button" role="switch" aria-checked="true" aria-labelledby="label-sound">
+                <span class="switch-track"><span class="switch-thumb"></span></span>
+                <span class="switch-text">On</span>
+              </button>
+            </div>
+
+            <div class="setting-row">
+              <div class="setting-info">
+                <span class="setting-name" id="label-music">Music</span>
+                <span class="setting-desc">Ambient observatory soundtrack</span>
+              </div>
+              <button id="toggle-music" class="switch-btn" type="button" role="switch" aria-checked="true" aria-labelledby="label-music">
+                <span class="switch-track"><span class="switch-thumb"></span></span>
+                <span class="switch-text">On</span>
+              </button>
+            </div>
+
+            <div class="setting-row">
+              <div class="setting-info">
+                <span class="setting-name" id="label-animations">Animations</span>
+                <span class="setting-desc">Lighting motion, particles, and transitions</span>
+              </div>
+              <button id="toggle-animations" class="switch-btn" type="button" role="switch" aria-checked="true" aria-labelledby="label-animations">
+                <span class="switch-track"><span class="switch-thumb"></span></span>
+                <span class="switch-text">On</span>
+              </button>
+            </div>
+          </div>
+
+          <footer class="settings-footer">
+            <span id="settings-feedback" class="settings-feedback" role="status" aria-live="polite">
+              Preferences save automatically.
+            </span>
+            <button id="btn-reset-settings" class="btn-outline" type="button">
+              Reset Settings
+            </button>
+          </footer>
+        </section>
+
+        <!-- SUB-PANEL: CREDITS -->
+        <section id="credits-panel" class="modal-card modal-narrow is-hidden" role="dialog" aria-modal="true" aria-labelledby="credits-heading" hidden>
+          <header class="modal-header">
+            <div>
+              <p class="eyebrow-sm">Acknowledgements</p>
+              <h2 id="credits-heading" class="modal-title">CREDITS</h2>
+            </div>
+            <button class="btn-back" type="button" data-action="close-panel" aria-label="Back to main menu">
+              &#8249; Back
+            </button>
+          </header>
+
+          <div class="credits-content">
+            <div class="credits-brand">
+              <p class="credits-game-title">UMBRA – PENUMBRA</p>
+              <p class="credits-game-sub">BIMETALLIC NETWORK</p>
+            </div>
+
+            <dl class="credits-list">
+              <div class="credit-item">
+                <dt>Development</dt>
+                <dd>Phase 02 &middot; Main Menu UI Architecture</dd>
+              </div>
+              <div class="credit-item">
+                <dt>Experience Scope</dt>
+                <dd>5-Level Astronomical Observatory Game</dd>
+              </div>
+              <div class="credit-item">
+                <dt>Rendering</dt>
+                <dd>HTML5 Canvas 2D API</dd>
+              </div>
+              <div class="credit-item">
+                <dt>Interface &amp; Styling</dt>
+                <dd>CSS3 Design System &amp; Responsive Layout</dd>
+              </div>
+              <div class="credit-item">
+                <dt>Core Logic</dt>
+                <dd>Modular Vanilla JavaScript (Zero Dependencies)</dd>
+              </div>
+            </dl>
+          </div>
+        </section>
+
+        <!-- SUB-PANEL: NEW GAME / CONTINUE SESSION READY -->
+        <section id="session-panel" class="modal-card modal-narrow is-hidden" role="dialog" aria-modal="true" aria-labelledby="session-heading" hidden>
+          <header class="modal-header">
+            <div>
+              <p id="session-eyebrow" class="eyebrow-sm">New Session Initialized</p>
+              <h2 id="session-heading" class="modal-title">LEVEL 01</h2>
+            </div>
+            <button class="btn-back" type="button" data-action="close-panel" aria-label="Return to main menu">
+              &#8249; Menu
+            </button>
+          </header>
+
+          <div class="session-body">
+            <p id="session-level-title" class="session-level-title">THE AWAKENING</p>
+            <p id="session-copy" class="session-copy">
+              Your new game session and local progress save have been initialized at Level 01. Playable observatory levels will be introduced beginning in Phase 3.
+            </p>
+            <div class="session-meta">
+              <span class="level-badge is-unlocked">Save Active</span>
+              <span id="session-unlocked-count" class="session-unlocked">1 of 5 Unlocked</span>
+            </div>
+            <div class="session-actions">
+              <button id="btn-session-levels" class="menu-btn menu-btn-primary session-btn" type="button">
+                <span class="menu-btn-label">VIEW LEVEL SELECT</span>
+              </button>
+              <button class="menu-btn menu-btn-secondary session-btn" type="button" data-action="close-panel">
+                <span class="menu-btn-label">RETURN TO MENU</span>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Toast Feedback -->
+        <div id="toast-message" class="toast-message is-hidden" role="status" aria-live="polite" hidden></div>
 
         <!-- Subtle Paused Indicator -->
         <div id="pause-banner" class="pause-banner is-hidden" role="alert" aria-live="assertive" hidden>
-          <span class="pause-banner-title">Render Loop Paused</span>
-          <span class="pause-banner-hint">Press P, Esc, or Resume to continue.</span>
+          <span class="pause-banner-title">Motion Paused</span>
+          <span class="pause-banner-hint">Press P or Resume to continue</span>
         </div>
       </main>
 
-      <!-- Bottom Telemetry Bar -->
+      <!-- Bottom Telemetry / Version Footer -->
       <footer class="bottom-bar" role="contentinfo">
-        <div class="telemetry-group">
-          <span id="viewport-readout" class="telemetry-item">Canvas -- &times; --</span>
-          <span class="telemetry-separator" aria-hidden="true">&middot;</span>
-          <span id="fps-readout" class="telemetry-item">-- FPS</span>
-        </div>
-        <div class="telemetry-group telemetry-right">
-          <span id="active-node-readout" class="telemetry-item telemetry-gold">Active Blueprint: Node I</span>
-          <span class="telemetry-separator" aria-hidden="true">&middot;</span>
-          <span class="telemetry-item">v0.1.0 Phase 1</span>
-        </div>
+        <span class="footer-note">v0.2.0 &middot; Phase 02 Build</span>
+        <span id="viewport-readout" class="footer-note footer-mono">Canvas -- &times; --</span>
       </footer>
     </div>
 
-    <!-- Noscript Fallback -->
     <noscript>
       <div class="noscript-banner">
-        JavaScript is required to run the UMBRA–PENUMBRA: BIMETALLIC NETWORK canvas architecture.
+        JavaScript is required to run UMBRA – PENUMBRA: BIMETALLIC NETWORK.
       </div>
     </noscript>
   </div>
 
-  <!-- Modular JavaScript (strict load order, zero external dependencies, file:// safe) -->
+  <!-- Modular JavaScript (Phase 1 load order preserved, zero external dependencies) -->
   <script src="js/utils.js"></script>
   <script src="js/config.js"></script>
   <script src="js/levels.js"></script>

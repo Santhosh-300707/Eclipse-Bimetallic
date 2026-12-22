@@ -15,17 +15,19 @@
   };
 
   /**
-   * Architectural definitions for exactly 5 planned playable levels.
-   * Level geometry, mechanisms, and objectives are intentionally empty in Phase 1.
+   * Authoritative registry for exactly 5 playable levels.
+   * Phase 2 defines the exact level identities and unlock defaults;
+   * playable geometry, entities, and objectives arrive in Phase 3+.
    */
   const LEVEL_BLUEPRINTS = Utils.deepFreeze([
     {
       number: 1,
       id: 'level-01',
-      code: 'NODE I',
-      title: 'First Alignment',
-      summary: 'Introductory network slot reserved for core movement and primary orientation.',
-      status: 'pending',
+      code: 'LEVEL 01',
+      title: 'THE AWAKENING',
+      summary: 'Enter the outer observatory and establish your first alignment between light and shadow.',
+      status: 'unlocked_preview',
+      defaultUnlocked: true,
       bounds: defaultBounds,
       spawn: { x: 240, y: 360 },
       entities: [],
@@ -35,10 +37,11 @@
     {
       number: 2,
       id: 'level-02',
-      code: 'NODE II',
-      title: 'Split Conduit',
-      summary: 'Second network slot prepared for dual-path traversal and basic switching.',
-      status: 'pending',
+      code: 'LEVEL 02',
+      title: 'SHADOW CHAMBER',
+      summary: 'Navigate deep umbra corridors where obscured paths demand careful spatial timing.',
+      status: 'locked',
+      defaultUnlocked: false,
       bounds: defaultBounds,
       spawn: { x: 220, y: 500 },
       entities: [],
@@ -48,10 +51,11 @@
     {
       number: 3,
       id: 'level-03',
-      code: 'NODE III',
-      title: 'Thermal Bridge',
-      summary: 'Third network slot structured for synchronized bimetallic relay interactions.',
-      status: 'pending',
+      code: 'LEVEL 03',
+      title: 'SOLAR SHIFT',
+      summary: 'Harness rotating apertures to redirect golden penumbra beams across bimetallic relays.',
+      status: 'locked',
+      defaultUnlocked: false,
       bounds: defaultBounds,
       spawn: { x: 180, y: 360 },
       entities: [],
@@ -61,10 +65,11 @@
     {
       number: 4,
       id: 'level-04',
-      code: 'NODE IV',
-      title: 'Penumbra Relay',
-      summary: 'Fourth network slot designed for multi-stage umbra and penumbra coordination.',
-      status: 'pending',
+      code: 'LEVEL 04',
+      title: 'THE COMPLEX NETWORK',
+      summary: 'Synchronize interconnected conduits spanning opposing shadow and sunlight zones.',
+      status: 'locked',
+      defaultUnlocked: false,
       bounds: defaultBounds,
       spawn: { x: 200, y: 240 },
       entities: [],
@@ -74,10 +79,11 @@
     {
       number: 5,
       id: 'level-05',
-      code: 'NODE V',
-      title: 'Total Eclipse',
-      summary: 'Final network slot reserved for the culminating full-network alignment.',
-      status: 'pending',
+      code: 'LEVEL 05',
+      title: 'FINAL OBSERVATORY',
+      summary: 'Complete the grand zenith alignment inside the inner dome of the bimetallic network.',
+      status: 'locked',
+      defaultUnlocked: false,
       bounds: defaultBounds,
       spawn: { x: 640, y: 580 },
       entities: [],

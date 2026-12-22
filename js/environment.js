@@ -4,6 +4,7 @@
   const namespace = (global.UmbraPenumbra = global.UmbraPenumbra || {});
   const Utils = namespace.Utils;
   const Config = namespace.Config;
+  const Player = namespace.Player;
 
   if (!Utils || !Config) {
     throw new Error('Utils and Config must be loaded before environment.js');
@@ -1176,7 +1177,7 @@
   /* ------------------------------------------------------------------------
      PUBLIC RENDER ENTRYPOINT
      ------------------------------------------------------------------------ */
-  function render(ctx, viewportW, viewportH, levelNumber, elapsedTime, animated) {
+  function render(ctx, viewportW, viewportH, levelNumber, elapsedTime, animated, playerSnapshot) {
     if (!ctx || viewportW === 0 || viewportH === 0) return;
 
     const env = getEnvironmentConfig(levelNumber);
@@ -1210,6 +1211,9 @@
     drawCentralWalkway(ctx, env, renderTime);
     drawArchitecturalDetails(ctx, env, renderTime);
     drawLightingZones(ctx, env, renderTime);
+    if (Player && playerSnapshot) {
+      Player.drawPlayer(ctx, playerSnapshot);
+    }
     drawAtmosphere(ctx, env, renderTime);
 
     ctx.restore();

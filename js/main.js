@@ -561,13 +561,19 @@
     }
   }
 
+  function renderCurrentFrame() {
+    const snapshot = GameState.getSnapshot();
+    const playerSnapshot = playerInstance ? playerInstance.getSnapshot() : null;
+    Renderer.render(snapshot, elapsedRenderTime, playerSnapshot);
+  }
+
   function handleResize() {
     if (resizeRafId !== null) return;
     resizeRafId = requestAnimationFrame(function () {
       resizeRafId = null;
       const dims = Renderer.resize();
       GameState.updateViewport(dims.width, dims.height, dims.dpr);
-      Renderer.render(GameState.getSnapshot(), elapsedRenderTime);
+      renderCurrentFrame();
     });
   }
 
@@ -591,7 +597,7 @@
     if (!snapshot.paused && snapshot.settings.animationsEnabled) {
       elapsedRenderTime += deltaSeconds;
 
-      // Phase 3+ player simulation hook (no-op in Phase 2)
+      // Update delta-time player animation (movement mechanics begin in Phase 5)
       if (playerInstance) {
         playerInstance.update(deltaSeconds, Input.getSnapshot(), {
           width: Config.CANVAS.logicalWidth,
@@ -600,7 +606,7 @@
       }
 
       GameState.recordFrame(deltaSeconds, elapsedRenderTime);
-      Renderer.render(snapshot, elapsedRenderTime);
+      Renderer.render(snapshot, elapsedRenderTime, playerInstance ? playerInstance.getSnapshot() : null);
     }
 
     rafId = requestAnimationFrame(renderFrame);
@@ -616,8 +622,8 @@
     buildLevelCards();
     buildEnvironmentSwitcher();
 
-    const firstLevel = Levels.getLevelByNumber(1);
-    playerInstance = Player.create(firstLevel ? firstLevel.spawn : undefined);
+    // Place the observatory explorer on the open central walkway (y = 548)
+    playerInstance = Player.create({ x: 580, y: Player.WALKWAY_FLOOR_Y });
 
     const dims = Renderer.init(dom.canvas);
     GameState.updateViewport(dims.width, dims.height, dims.dpr);
@@ -628,14 +634,13 @@
     unsubscribeState = GameState.subscribe(function (snapshot) {
       syncUi(snapshot);
       if (snapshot.paused || !snapshot.settings.animationsEnabled) {
-        Renderer.render(snapshot, elapsedRenderTime);
+        renderCurrentFrame();
       }
     });
 
     GameState.markInitialized();
-    const initialSnapshot = GameState.getSnapshot();
-    syncUi(initialSnapshot);
-    Renderer.render(initialSnapshot, elapsedRenderTime);
+    syncUi(GameState.getSnapshot());
+    renderCurrentFrame();
 
     global.addEventListener('resize', handleResize);
     document.addEventListener('visibilitychange', handleVisibilityChange);

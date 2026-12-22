@@ -594,7 +594,7 @@
     ctx.restore();
   }
 
-  function render(stateSnapshot, elapsedTime) {
+  function render(stateSnapshot, elapsedTime, playerSnapshot) {
     if (!ctx || viewportWidth === 0 || viewportHeight === 0) return;
 
     const width = viewportWidth;
@@ -602,13 +602,13 @@
     const selectedLevel = stateSnapshot ? stateSnapshot.selectedLevel : 1;
     const animated = !stateSnapshot || !stateSnapshot.settings || stateSnapshot.settings.animationsEnabled;
 
-    // Route Phase 3 interior observatory preview to Environment renderer
+    // Route Phase 3/4 interior observatory preview to Environment renderer
     if (
       Environment &&
       stateSnapshot &&
       stateSnapshot.mode === Config.MODES.ENVIRONMENT_PREVIEW
     ) {
-      Environment.render(ctx, width, height, selectedLevel, elapsedTime, animated);
+      Environment.render(ctx, width, height, selectedLevel, elapsedTime, animated, playerSnapshot);
       return;
     }
 

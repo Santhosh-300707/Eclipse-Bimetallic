@@ -139,6 +139,24 @@
     return setComponentTemperature(component, component.currentTemperature + delta);
   }
 
+  /**
+   * Integrates Phase 7 dynamic lighting zone heating/cooling directly into
+   * the existing bimetallic thermal model (single source of truth).
+   */
+  function applyEnvironmentalHeating(component, zoneInfo, deltaSeconds) {
+    if (!component || !zoneInfo || !Utils.isFiniteNumber(deltaSeconds)) return;
+    const rate = Utils.isFiniteNumber(zoneInfo.heatingRate) ? zoneInfo.heatingRate : 0;
+    if (rate === 0) return;
+    const next = Utils.clamp(
+      component.currentTemperature + rate * deltaSeconds,
+      component.minTemperature,
+      component.maxTemperature
+    );
+    component.currentTemperature = next;
+    component.lightZone = zoneInfo.zone;
+    refreshComponentState(component);
+  }
+
   function updateBimetallicComponent(component, deltaSeconds) {
     if (!component) return;
     const dt = Utils.isFiniteNumber(deltaSeconds) ? Math.max(0, deltaSeconds) : 0;
@@ -369,6 +387,7 @@
     checkComponentAlignment,
     setComponentTemperature,
     adjustComponentTemperature,
+    applyEnvironmentalHeating,
     updateBimetallicComponent,
     connectComponents,
     validateNetwork,

@@ -6,6 +6,7 @@
   const Config = namespace.Config;
   const Levels = namespace.Levels;
   const Environment = namespace.Environment;
+  const Lighting = namespace.Lighting;
   const BimetallicNetwork = namespace.BimetallicNetwork;
   const Player = namespace.Player;
   const GameState = namespace.GameState;
@@ -845,11 +846,22 @@
       }
 
       let net = null;
-      if (snapshot.mode === Config.MODES.ENVIRONMENT_PREVIEW && BimetallicNetwork) {
-        net = ensureNetworkForLevel(snapshot.selectedLevel);
-        if (net) {
-          for (let i = 0; i < net.components.length; i += 1) {
-            BimetallicNetwork.updateBimetallicComponent(net.components[i], deltaSeconds);
+      if (snapshot.mode === Config.MODES.ENVIRONMENT_PREVIEW) {
+        if (Lighting) {
+          Lighting.updateLighting(deltaSeconds, snapshot.selectedLevel);
+        }
+        if (BimetallicNetwork) {
+          net = ensureNetworkForLevel(snapshot.selectedLevel);
+          if (net) {
+            for (let i = 0; i < net.components.length; i += 1) {
+              const comp = net.components[i];
+              if (Lighting) {
+                const zoneInfo = Lighting.getLightingZone(comp.x, comp.y);
+                BimetallicNetwork.applyEnvironmentalHeating(comp, zoneInfo, deltaSeconds);
+              }
+              BimetallicNetwork.updateBimetallicComponent(comp, deltaSeconds);
+            }
+            net.validation = BimetallicNetwork.validateNetwork(net.components, net.connections);
           }
         }
       }

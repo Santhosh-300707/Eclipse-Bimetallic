@@ -6,6 +6,7 @@
   const Config = namespace.Config;
   const Player = namespace.Player;
   const BimetallicNetwork = namespace.BimetallicNetwork;
+  const Lighting = namespace.Lighting;
 
   if (!Utils || !Config) {
     throw new Error('Utils and Config must be loaded before environment.js');
@@ -1347,7 +1348,11 @@
         );
       }
     }
-    drawLightingZones(ctx, env, renderTime);
+    if (Lighting) {
+      Lighting.drawDynamicLighting(ctx, renderTime);
+    } else {
+      drawLightingZones(ctx, env, renderTime);
+    }
     if (Player && playerSnapshot) {
       Player.drawPlayer(ctx, playerSnapshot);
     }

@@ -11,6 +11,7 @@
   const CircuitLatch = namespace.CircuitLatch;
   const Objectives = namespace.Objectives;
   const InteractiveObjects = namespace.InteractiveObjects;
+  const AdvancedPuzzles = namespace.AdvancedPuzzles;
   const Player = namespace.Player;
   const GameState = namespace.GameState;
   const Input = namespace.Input;
@@ -31,6 +32,7 @@
   let activeNetwork = null;
   let selectedComponentId = null;
   let selectedObjectId = null;
+  let puzzlePanelOpen = false;
   let levelElapsedSeconds = 0;
   let levelCompletionShown = false;
 
@@ -188,6 +190,19 @@
     dom.objPanelInfo = Utils.getElement('obj-panel-info');
     dom.objPanelActions = Utils.getElement('obj-panel-actions');
     dom.objPanelFeedback = Utils.getElement('obj-panel-feedback');
+
+    // Phase 12 Advanced Puzzle Panel elements
+    dom.btnOpenPuzzle = Utils.getElement('btn-open-puzzle');
+    dom.puzzlePanel = Utils.getElement('puzzle-panel');
+    dom.btnClosePuzzle = Utils.getElement('btn-close-puzzle');
+    dom.puzDifficulty = Utils.getElement('puz-difficulty');
+    dom.puzTitle = Utils.getElement('puz-title');
+    dom.puzDesc = Utils.getElement('puz-desc');
+    dom.puzStageLabel = Utils.getElement('puz-stage-label');
+    dom.puzStatusBadge = Utils.getElement('puz-status-badge');
+    dom.puzStagesList = Utils.getElement('puz-stages-list');
+    dom.puzHintText = Utils.getElement('puz-hint-text');
+    dom.btnPuzzleHint = Utils.getElement('btn-puzzle-hint');
 
     // Feedback / footer
     dom.toastMessage = Utils.getElement('toast-message');
@@ -489,6 +504,11 @@
       if (InteractiveObjects && activeNetwork) {
         activeNetwork.interactiveObjects = InteractiveObjects.buildObjectsForLevel(levelNumber);
       }
+      if (AdvancedPuzzles && activeNetwork) {
+        activeNetwork.puzzle = AdvancedPuzzles.restorePuzzleState(
+          AdvancedPuzzles.createAdvancedPuzzle(levelNumber)
+        );
+      }
       levelElapsedSeconds = 0;
       levelCompletionShown = false;
       selectedComponentId = null;
@@ -670,6 +690,55 @@
       }
     }
     return null;
+  }
+
+  function syncPuzzlePanel() {
+    if (!dom.puzzlePanel || !AdvancedPuzzles) return;
+    const snapshot = GameState.getSnapshot();
+    const puz = activeNetwork ? activeNetwork.puzzle : null;
+    const show = snapshot.mode === Config.MODES.ENVIRONMENT_PREVIEW && puzzlePanelOpen && Boolean(puz);
+    setPanelVisible(dom.puzzlePanel, show);
+    if (!show || !puz) return;
+
+    if (dom.puzDifficulty) dom.puzDifficulty.textContent = puz.difficulty;
+    if (dom.puzTitle) dom.puzTitle.textContent = puz.name;
+    if (dom.puzDesc) dom.puzDesc.textContent = puz.description;
+    if (dom.puzStageLabel) {
+      const stageNum = Math.min(puz.currentStageIndex + 1, puz.stages.length);
+      dom.puzStageLabel.textContent = 'Stage ' + stageNum + ' / ' + puz.stages.length;
+    }
+    if (dom.puzStatusBadge) {
+      dom.puzStatusBadge.textContent = puz.status;
+      dom.puzStatusBadge.className = 'comp-badge' + (puz.completed ? ' is-active' : '');
+    }
+    if (dom.puzStagesList) {
+      const frag = document.createDocumentFragment();
+      puz.stages.forEach(function (st, idx) {
+        const li = document.createElement('li');
+        li.className = 'obj-item' + (st.completed ? ' is-done' : '');
+
+        const check = document.createElement('span');
+        check.className = 'obj-check';
+        check.textContent = st.completed ? '✓' : String(idx + 1);
+
+        const text = document.createElement('span');
+        text.textContent = st.name + ' — ' + (st.completed ? 'Done' : st.status === 'LOCKED' ? 'Locked' : st.progressText);
+
+        li.appendChild(check);
+        li.appendChild(text);
+        frag.appendChild(li);
+      });
+      dom.puzStagesList.innerHTML = '';
+      dom.puzStagesList.appendChild(frag);
+    }
+    if (dom.puzHintText && puz.lastHint) {
+      dom.puzHintText.textContent = puz.lastHint;
+    }
+    if (dom.btnPuzzleHint) {
+      const left = Math.max(0, puz.maxHints - puz.hintsUsed);
+      dom.btnPuzzleHint.textContent = left > 0 ? 'Hint (' + left + ' left)' : 'No Hints Left';
+      dom.btnPuzzleHint.disabled = left === 0 || puz.completed;
+    }
   }
 
   function syncObjectPanel() {
@@ -973,6 +1042,29 @@
       });
     }
 
+    if (dom.btnOpenPuzzle) {
+      dom.btnOpenPuzzle.addEventListener('click', function () {
+        puzzlePanelOpen = !puzzlePanelOpen;
+        syncPuzzlePanel();
+      });
+    }
+
+    if (dom.btnClosePuzzle) {
+      dom.btnClosePuzzle.addEventListener('click', function () {
+        puzzlePanelOpen = false;
+        syncPuzzlePanel();
+      });
+    }
+
+    if (dom.btnPuzzleHint) {
+      dom.btnPuzzleHint.addEventListener('click', function () {
+        if (!activeNetwork || !activeNetwork.puzzle || !AdvancedPuzzles) return;
+        const msg = AdvancedPuzzles.requestHint(activeNetwork.puzzle);
+        if (msg) showToast(msg);
+        syncPuzzlePanel();
+      });
+    }
+
     if (dom.compTempSlider) {
       dom.compTempSlider.addEventListener('input', function () {
         applyTemperatureChange(Number(dom.compTempSlider.value));
@@ -1259,6 +1351,18 @@
             }
             if (selectedComponentId) {
               syncComponentPanel();
+            }
+            if (AdvancedPuzzles && net.puzzle) {
+              const completedStage = AdvancedPuzzles.updatePuzzleStage(net.puzzle, { network: net });
+              if (completedStage) {
+                showToast('Stage complete: ' + completedStage.name);
+                if (net.puzzle.completed) {
+                  showToast('Puzzle Complete: ' + net.puzzle.name + '!');
+                }
+              }
+              if (puzzlePanelOpen) {
+                syncPuzzlePanel();
+              }
             }
             if (selectedObjectId) {
               syncObjectPanel();

@@ -344,6 +344,9 @@
             <div id="env-switcher" class="env-switcher" role="tablist" aria-label="Switch observatory level environment">
               <!-- Populated dynamically with 01..05 pills -->
             </div>
+            <button id="btn-open-puzzle" class="btn-outline btn-preview-sm" type="button" aria-label="Open multi-stage puzzle panel">
+              Puzzle
+            </button>
           </div>
 
           <div class="env-bottom-strip">
@@ -404,6 +407,27 @@
               </div>
             </div>
           </div>
+
+          <!-- Advanced Multi-Stage Puzzle Panel (Phase 12) -->
+          <aside id="puzzle-panel" class="puzzle-panel is-hidden" aria-label="Advanced multi-stage puzzle panel" hidden>
+            <header class="comp-header">
+              <div>
+                <p id="puz-difficulty" class="comp-eyebrow">Introductory</p>
+                <h3 id="puz-title" class="comp-title">First Calibration</h3>
+              </div>
+              <button id="btn-close-puzzle" class="comp-close-btn" type="button" aria-label="Close puzzle panel">&times;</button>
+            </header>
+            <p id="puz-desc" class="obj-panel-desc"></p>
+            <div class="puz-stage-meta">
+              <span id="puz-stage-label" class="comp-mono">Stage 1 / 2</span>
+              <span id="puz-status-badge" class="comp-badge">IN_PROGRESS</span>
+            </div>
+            <ul id="puz-stages-list" class="obj-list"></ul>
+            <p id="puz-hint-text" class="comp-feedback">Complete each stage in order to unlock the next.</p>
+            <div class="obj-panel-actions">
+              <button id="btn-puzzle-hint" class="obj-action-btn" type="button">Hint (3 left)</button>
+            </div>
+          </aside>
 
           <!-- Interactive Object Control Panel (Phase 11) -->
           <aside id="object-panel" class="object-panel is-hidden" aria-label="Interactive mechanism control panel" hidden>
@@ -522,7 +546,7 @@
 
       <!-- Bottom Telemetry / Version Footer -->
       <footer class="bottom-bar" role="contentinfo">
-        <span class="footer-note">v1.1.0 &middot; Phase 11 Build</span>
+        <span class="footer-note">v1.2.0 &middot; Phase 12 Build</span>
         <span id="viewport-readout" class="footer-note footer-mono">Canvas -- &times; --</span>
       </footer>
     </div>
@@ -546,6 +570,7 @@
   <script src="js/circuitLatch.js"></script>
   <script src="js/objectives.js"></script>
   <script src="js/interactiveObjects.js"></script>
+  <script src="js/advancedPuzzles.js"></script>
   <script src="js/environment.js"></script>
   <script src="js/renderer.js"></script>
   <script src="js/main.js"></script>

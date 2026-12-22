@@ -74,6 +74,13 @@
               <span class="menu-btn-label">NEW GAME</span>
               <span class="menu-btn-meta" aria-hidden="true">Start</span>
             </button>
+            <div id="newgame-confirm-box" class="restart-confirm-box is-hidden" hidden>
+              <span class="comp-feedback">Replace existing saved progress?</span>
+              <div class="obj-panel-actions">
+                <button id="btn-confirm-newgame" class="obj-action-btn" type="button">Start Fresh</button>
+                <button id="btn-cancel-newgame" class="obj-action-btn" type="button">Cancel</button>
+              </div>
+            </div>
 
             <button id="btn-continue" class="menu-btn menu-btn-secondary" type="button" disabled aria-disabled="true">
               <span class="menu-btn-label">CONTINUE</span>
@@ -413,24 +420,20 @@
 
             <dl class="credits-list">
               <div class="credit-item">
+                <dt>Game Concept</dt>
+                <dd>Thermal &amp; Optical Bimetallic Observatory</dd>
+              </div>
+              <div class="credit-item">
                 <dt>Development</dt>
-                <dd>Phase 02 &middot; Main Menu UI Architecture</dd>
+                <dd>Developer Credits (Placeholder)</dd>
               </div>
               <div class="credit-item">
-                <dt>Experience Scope</dt>
-                <dd>5-Level Astronomical Observatory Game</dd>
+                <dt>Rendering &amp; UI</dt>
+                <dd>HTML5 Canvas 2D, CSS3 &amp; Vanilla JavaScript</dd>
               </div>
               <div class="credit-item">
-                <dt>Rendering</dt>
-                <dd>HTML5 Canvas 2D API</dd>
-              </div>
-              <div class="credit-item">
-                <dt>Interface &amp; Styling</dt>
-                <dd>CSS3 Design System &amp; Responsive Layout</dd>
-              </div>
-              <div class="credit-item">
-                <dt>Core Logic</dt>
-                <dd>Modular Vanilla JavaScript (Zero Dependencies)</dd>
+                <dt>Audio Synthesis</dt>
+                <dd>Procedural Web Audio API Soundscape</dd>
               </div>
             </dl>
           </div>
@@ -682,6 +685,18 @@
           <span id="ach-toast-desc" class="ach-desc">Activate the first circuit latch.</span>
         </div>
 
+        <!-- Loading / Chamber Transition Overlay (Phase 18) -->
+        <div id="loading-overlay" class="loading-overlay is-hidden" aria-live="polite" hidden>
+          <div class="loading-card">
+            <p class="eyebrow-sm">UMBRA – PENUMBRA</p>
+            <h2 id="loading-level-title" class="modal-title">LEVEL 01 – THE AWAKENING</h2>
+            <div class="obj-progress-bar">
+              <div id="loading-progress-fill" class="obj-progress-fill"></div>
+            </div>
+            <p id="loading-message" class="comp-feedback">Calibrating observatory optics...</p>
+          </div>
+        </div>
+
         <!-- Toast Feedback -->
         <div id="toast-message" class="toast-message is-hidden" role="status" aria-live="polite" hidden></div>
 
@@ -728,7 +743,7 @@
 
       <!-- Bottom Telemetry / Version Footer -->
       <footer class="bottom-bar" role="contentinfo">
-        <span class="footer-note">v1.7.0 &middot; Phase 17 Build</span>
+        <span class="footer-note">v1.8.0 &middot; Phase 18 Build</span>
         <span id="save-status-pill" class="footer-note footer-mono">SAVED</span>
         <span id="viewport-readout" class="footer-note footer-mono">Canvas -- &times; --</span>
       </footer>

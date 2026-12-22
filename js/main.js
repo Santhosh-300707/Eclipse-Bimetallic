@@ -93,6 +93,9 @@
 
     // Menu buttons
     dom.btnNewGame = Utils.getElement('btn-new-game');
+    dom.newGameConfirmBox = Utils.getElement('newgame-confirm-box');
+    dom.btnConfirmNewGame = Utils.getElement('btn-confirm-newgame');
+    dom.btnCancelNewGame = Utils.getElement('btn-cancel-newgame');
     dom.btnContinue = Utils.getElement('btn-continue');
     dom.continueMeta = Utils.getElement('continue-meta');
     dom.btnLevelSelect = Utils.getElement('btn-level-select');
@@ -167,6 +170,12 @@
     dom.btnImportSave = Utils.getElement('btn-import-save');
     dom.inputImportSave = Utils.getElement('input-import-save');
     dom.btnDeleteSave = Utils.getElement('btn-delete-save');
+
+    // Phase 18 Loading Overlay
+    dom.loadingOverlay = Utils.getElement('loading-overlay');
+    dom.loadingLevelTitle = Utils.getElement('loading-level-title');
+    dom.loadingProgressFill = Utils.getElement('loading-progress-fill');
+    dom.loadingMessage = Utils.getElement('loading-message');
     dom.settingsFeedback = Utils.getElement('settings-feedback');
 
     // Session panel elements
@@ -258,6 +267,31 @@
     dom.toastMessage = Utils.getElement('toast-message');
     dom.pauseBanner = Utils.getElement('pause-banner');
     dom.viewportReadout = Utils.getElement('viewport-readout');
+  }
+
+  function showLevelTransition(levelNumber, onDone) {
+    if (!dom.loadingOverlay) {
+      if (onDone) onDone();
+      return;
+    }
+    const info = Levels.getLevelByNumber(levelNumber);
+    if (dom.loadingLevelTitle && info) {
+      dom.loadingLevelTitle.textContent = info.code + ' – ' + info.title;
+    }
+    if (dom.loadingMessage) {
+      dom.loadingMessage.textContent = 'Calibrating observatory optics...';
+    }
+    if (dom.loadingProgressFill) {
+      dom.loadingProgressFill.style.width = '35%';
+    }
+    setPanelVisible(dom.loadingOverlay, true);
+    global.setTimeout(function () {
+      if (dom.loadingProgressFill) dom.loadingProgressFill.style.width = '100%';
+    }, 80);
+    global.setTimeout(function () {
+      setPanelVisible(dom.loadingOverlay, false);
+      if (onDone) onDone();
+    }, 360);
   }
 
   function showToast(message) {
@@ -1061,8 +1095,26 @@
     // Main menu buttons
     if (dom.btnNewGame) {
       dom.btnNewGame.addEventListener('click', function () {
+        if (GameState.hasSaveData() && dom.newGameConfirmBox) {
+          setPanelVisible(dom.newGameConfirmBox, true);
+        } else {
+          GameState.startNewGame();
+          showToast('New session initialized at Level 01');
+        }
+      });
+    }
+
+    if (dom.btnConfirmNewGame) {
+      dom.btnConfirmNewGame.addEventListener('click', function () {
+        if (dom.newGameConfirmBox) setPanelVisible(dom.newGameConfirmBox, false);
         GameState.startNewGame();
         showToast('New session initialized at Level 01');
+      });
+    }
+
+    if (dom.btnCancelNewGame) {
+      dom.btnCancelNewGame.addEventListener('click', function () {
+        if (dom.newGameConfirmBox) setPanelVisible(dom.newGameConfirmBox, false);
       });
     }
 
@@ -1122,13 +1174,19 @@
 
     if (dom.btnEnterObservatory) {
       dom.btnEnterObservatory.addEventListener('click', function () {
-        GameState.setMode(modes.ENVIRONMENT_PREVIEW);
+        const lvl = GameState.getSnapshot().selectedLevel;
+        showLevelTransition(lvl, function () {
+          GameState.setMode(modes.ENVIRONMENT_PREVIEW);
+        });
       });
     }
 
     if (dom.btnPreviewChamber) {
       dom.btnPreviewChamber.addEventListener('click', function () {
-        GameState.setMode(modes.ENVIRONMENT_PREVIEW);
+        const lvl = GameState.getSnapshot().selectedLevel;
+        showLevelTransition(lvl, function () {
+          GameState.setMode(modes.ENVIRONMENT_PREVIEW);
+        });
       });
     }
 

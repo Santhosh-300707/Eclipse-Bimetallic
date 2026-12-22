@@ -1694,6 +1694,54 @@ kbd {
   max-width: 140px;
 }
 
+/* Phase 15 Settings Categories & Pause Menu */
+.settings-category {
+  margin: 0.55rem 0 0.15rem;
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--color-gold);
+}
+
+.quality-group {
+  display: inline-flex;
+  gap: 0.25rem;
+}
+
+.quality-btn {
+  padding: 0.3rem 0.6rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  background: rgba(11, 16, 32, 0.72);
+  color: var(--color-muted-grey);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 600;
+  transition: border-color var(--t-fast), color var(--t-fast), background-color var(--t-fast);
+}
+
+.quality-btn.is-active {
+  border-color: var(--border-gold-strong);
+  background: rgba(245, 199, 106, 0.2);
+  color: var(--color-gold);
+}
+
+.restart-confirm-box {
+  padding: 0.65rem 0.85rem;
+  border: 1px solid var(--border-gold);
+  border-radius: var(--radius-sm);
+  background: rgba(33, 22, 56, 0.72);
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.restart-confirm-box .comp-feedback {
+  margin: 0;
+  color: var(--color-soft-white);
+}
+
 .toast-message {
   position: absolute;
   bottom: var(--space-3);

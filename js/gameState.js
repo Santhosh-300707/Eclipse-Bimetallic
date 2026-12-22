@@ -45,7 +45,11 @@
       soundVolume: Utils.isFiniteNumber(saved.soundVolume) ? Utils.clamp(saved.soundVolume, 0, 1) : defaults.soundVolume,
       muted: typeof saved.muted === 'boolean' ? saved.muted : defaults.muted,
       effectsQuality: ['high', 'medium', 'low'].indexOf(saved.effectsQuality) !== -1 ? saved.effectsQuality : defaults.effectsQuality,
-      reducedMotion: typeof saved.reducedMotion === 'boolean' ? saved.reducedMotion : defaults.reducedMotion
+      reducedMotion: typeof saved.reducedMotion === 'boolean' ? saved.reducedMotion : defaults.reducedMotion,
+      particlesEnabled: typeof saved.particlesEnabled === 'boolean' ? saved.particlesEnabled : defaults.particlesEnabled,
+      interactionHints: typeof saved.interactionHints === 'boolean' ? saved.interactionHints : defaults.interactionHints,
+      showObjectives: typeof saved.showObjectives === 'boolean' ? saved.showObjectives : defaults.showObjectives,
+      gameplayAssist: typeof saved.gameplayAssist === 'boolean' ? saved.gameplayAssist : defaults.gameplayAssist
     };
   }
 
@@ -80,6 +84,7 @@
 
     return {
       mode: Config.MODES.BOOT,
+      returnMode: Config.MODES.MAIN_MENU,
       paused: false,
       initialized: false,
       selectedLevel: saveData ? saveData.currentLevel : 1,
@@ -121,6 +126,7 @@
   function getSnapshot() {
     return {
       mode: state.mode,
+      returnMode: state.returnMode,
       paused: state.paused,
       initialized: state.initialized,
       selectedLevel: state.selectedLevel,
@@ -159,8 +165,14 @@
     notify('initialized');
   }
 
-  function setMode(nextMode) {
-    if (!VALID_MODES.has(nextMode) || state.mode === nextMode) {
+  function setMode(nextMode, returnMode) {
+    if (!VALID_MODES.has(nextMode)) {
+      return false;
+    }
+    if (returnMode && VALID_MODES.has(returnMode)) {
+      state.returnMode = returnMode;
+    }
+    if (state.mode === nextMode) {
       return false;
     }
     state.mode = nextMode;

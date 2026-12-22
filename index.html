@@ -152,14 +152,13 @@
             <article class="info-tile">
               <div class="info-icon" aria-hidden="true">
                 <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6">
-                  <circle cx="12" cy="12" r="8"/>
-                  <path d="M12 4a8 8 0 0 0 0 16" fill="rgba(245,199,106,0.22)" stroke="none"/>
-                  <circle cx="12" cy="12" r="2.2" fill="currentColor"/>
+                  <rect x="4" y="6" width="16" height="12" rx="2.5"/>
+                  <path d="M8 10h2M12 10h4M8 14h8"/>
                 </svg>
               </div>
-              <h3 class="info-title">Objective</h3>
+              <h3 class="info-title">Movement &amp; Controls</h3>
               <p class="info-copy">
-                Traverse all five chambers of the observatory and restore alignment between golden sunlight and deep umbra shadow across the bimetallic network.
+                <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or <kbd>Arrows</kbd> Move &middot; <kbd>Shift</kbd> Run &middot; <kbd>Space</kbd> or Click Interact &middot; <kbd>Esc</kbd> Pause.
               </p>
             </article>
 
@@ -170,22 +169,23 @@
                   <circle cx="12" cy="12" r="4"/>
                 </svg>
               </div>
-              <h3 class="info-title">Light &amp; Shadow</h3>
+              <h3 class="info-title">Light &amp; Thermal</h3>
               <p class="info-copy">
-                Each chamber pairs luminous penumbra beams with shadowed umbra paths. Understanding how the network responds to light unlocks progression.
+                <strong>Sunlight</strong> heats relays, <strong>Penumbra</strong> warms gently, and <strong>Umbra</strong> cools them. Adjust temperature and mirror angles to align relays.
               </p>
             </article>
 
             <article class="info-tile">
               <div class="info-icon" aria-hidden="true">
                 <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6">
-                  <rect x="4" y="6" width="16" height="12" rx="2.5"/>
-                  <path d="M8 10h2M12 10h4M8 14h8"/>
+                  <circle cx="12" cy="12" r="8"/>
+                  <path d="M12 4a8 8 0 0 0 0 16" fill="rgba(245,199,106,0.22)" stroke="none"/>
+                  <circle cx="12" cy="12" r="2.2" fill="currentColor"/>
                 </svg>
               </div>
-              <h3 class="info-title">Navigation</h3>
+              <h3 class="info-title">Latches &amp; Objectives</h3>
               <p class="info-copy">
-                Use mouse, touch, or arrow keys to browse levels. Press <kbd>Esc</kbd> to return to the main menu and <kbd>P</kbd> to pause ambient motion.
+                Satisfy temperature, alignment, and lighting requirements to unlock and activate circuit latches, completing all five observatory levels.
               </p>
             </article>
           </div>
@@ -208,6 +208,7 @@
           </header>
 
           <div class="settings-list">
+            <p class="settings-category">Audio Settings</p>
             <div class="setting-row">
               <div class="setting-info">
                 <span class="setting-name" id="label-sound">Sound Effects</span>
@@ -263,6 +264,75 @@
                 <span class="setting-desc">Lighting motion, particles, and transitions</span>
               </div>
               <button id="toggle-animations" class="switch-btn" type="button" role="switch" aria-checked="true" aria-labelledby="label-animations">
+                <span class="switch-track"><span class="switch-thumb"></span></span>
+                <span class="switch-text">On</span>
+              </button>
+            </div>
+
+            <p class="settings-category">Visual Settings</p>
+            <div class="setting-row">
+              <div class="setting-info">
+                <span class="setting-name">Visual Effects Quality</span>
+                <span class="setting-desc">Adjust particle density and glow detail</span>
+              </div>
+              <div class="quality-group" role="group" aria-label="Visual effects quality">
+                <button id="btn-vfx-high" class="quality-btn is-active" type="button" data-quality="high">High</button>
+                <button id="btn-vfx-medium" class="quality-btn" type="button" data-quality="medium">Med</button>
+                <button id="btn-vfx-low" class="quality-btn" type="button" data-quality="low">Low</button>
+              </div>
+            </div>
+
+            <div class="setting-row">
+              <div class="setting-info">
+                <span class="setting-name" id="label-reduced-motion">Reduced Motion</span>
+                <span class="setting-desc">Minimize decorative movement and transitions</span>
+              </div>
+              <button id="toggle-reduced-motion" class="switch-btn" type="button" role="switch" aria-checked="false" aria-labelledby="label-reduced-motion">
+                <span class="switch-track"><span class="switch-thumb"></span></span>
+                <span class="switch-text">Off</span>
+              </button>
+            </div>
+
+            <div class="setting-row">
+              <div class="setting-info">
+                <span class="setting-name" id="label-particles">Particle Effects</span>
+                <span class="setting-desc">Floating dust motes and energy bursts</span>
+              </div>
+              <button id="toggle-particles" class="switch-btn" type="button" role="switch" aria-checked="true" aria-labelledby="label-particles">
+                <span class="switch-track"><span class="switch-thumb"></span></span>
+                <span class="switch-text">On</span>
+              </button>
+            </div>
+
+            <p class="settings-category">Gameplay Settings</p>
+            <div class="setting-row">
+              <div class="setting-info">
+                <span class="setting-name" id="label-hints">Interaction Hints</span>
+                <span class="setting-desc">Show nearby object prompts and SPACE hints</span>
+              </div>
+              <button id="toggle-hints" class="switch-btn" type="button" role="switch" aria-checked="true" aria-labelledby="label-hints">
+                <span class="switch-track"><span class="switch-thumb"></span></span>
+                <span class="switch-text">On</span>
+              </button>
+            </div>
+
+            <div class="setting-row">
+              <div class="setting-info">
+                <span class="setting-name" id="label-show-obj">Objective Panel</span>
+                <span class="setting-desc">Display mission objectives during gameplay</span>
+              </div>
+              <button id="toggle-show-obj" class="switch-btn" type="button" role="switch" aria-checked="true" aria-labelledby="label-show-obj">
+                <span class="switch-track"><span class="switch-thumb"></span></span>
+                <span class="switch-text">On</span>
+              </button>
+            </div>
+
+            <div class="setting-row">
+              <div class="setting-info">
+                <span class="setting-name" id="label-assist">Gameplay Assistance</span>
+                <span class="setting-desc">Show helpful adjustment feedback in panels</span>
+              </div>
+              <button id="toggle-assist" class="switch-btn" type="button" role="switch" aria-checked="true" aria-labelledby="label-assist">
                 <span class="switch-track"><span class="switch-thumb"></span></span>
                 <span class="switch-text">On</span>
               </button>
@@ -564,6 +634,40 @@
         <!-- Toast Feedback -->
         <div id="toast-message" class="toast-message is-hidden" role="status" aria-live="polite" hidden></div>
 
+        <!-- Pause Menu Overlay (Phase 15) -->
+        <div id="pause-menu-modal" class="level-complete-modal is-hidden" role="dialog" aria-modal="true" aria-labelledby="pause-menu-title" hidden>
+          <div class="modal-card modal-narrow complete-card">
+            <p class="eyebrow-sm">Observatory Paused</p>
+            <h2 id="pause-menu-title" class="modal-title">PAUSE MENU</h2>
+            <p id="pause-level-label" class="obj-panel-desc">LEVEL 01 – THE AWAKENING</p>
+
+            <div class="session-actions">
+              <button id="btn-pause-resume" class="menu-btn menu-btn-primary session-btn" type="button">
+                <span class="menu-btn-label">RESUME GAME</span>
+              </button>
+              <button id="btn-pause-restart" class="menu-btn menu-btn-secondary session-btn" type="button">
+                <span class="menu-btn-label">RESTART LEVEL</span>
+              </button>
+              <div id="restart-confirm-box" class="restart-confirm-box is-hidden" hidden>
+                <span class="comp-feedback">Reset current level progress?</span>
+                <div class="obj-panel-actions">
+                  <button id="btn-confirm-restart" class="obj-action-btn" type="button">Confirm Reset</button>
+                  <button id="btn-cancel-restart" class="obj-action-btn" type="button">Cancel</button>
+                </div>
+              </div>
+              <button id="btn-pause-settings" class="menu-btn menu-btn-secondary session-btn" type="button">
+                <span class="menu-btn-label">SETTINGS</span>
+              </button>
+              <button id="btn-pause-howto" class="menu-btn menu-btn-secondary session-btn" type="button">
+                <span class="menu-btn-label">HOW TO PLAY</span>
+              </button>
+              <button id="btn-pause-mainmenu" class="menu-btn menu-btn-secondary session-btn" type="button">
+                <span class="menu-btn-label">RETURN TO MAIN MENU</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
         <!-- Subtle Paused Indicator -->
         <div id="pause-banner" class="pause-banner is-hidden" role="alert" aria-live="assertive" hidden>
           <span class="pause-banner-title">Motion Paused</span>
@@ -573,7 +677,7 @@
 
       <!-- Bottom Telemetry / Version Footer -->
       <footer class="bottom-bar" role="contentinfo">
-        <span class="footer-note">v1.3.0 &middot; Phase 13 Build</span>
+        <span class="footer-note">v1.5.0 &middot; Phase 15 Build</span>
         <span id="viewport-readout" class="footer-note footer-mono">Canvas -- &times; --</span>
       </footer>
     </div>

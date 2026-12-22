@@ -122,7 +122,27 @@
     dom.sliderSoundVol = Utils.getElement('slider-sound-vol');
     dom.soundVolValue = Utils.getElement('sound-vol-value');
     dom.toggleMute = Utils.getElement('toggle-mute');
+    dom.btnVfxHigh = Utils.getElement('btn-vfx-high');
+    dom.btnVfxMedium = Utils.getElement('btn-vfx-medium');
+    dom.btnVfxLow = Utils.getElement('btn-vfx-low');
+    dom.toggleReducedMotion = Utils.getElement('toggle-reduced-motion');
+    dom.toggleParticles = Utils.getElement('toggle-particles');
+    dom.toggleHints = Utils.getElement('toggle-hints');
+    dom.toggleShowObj = Utils.getElement('toggle-show-obj');
+    dom.toggleAssist = Utils.getElement('toggle-assist');
     dom.btnResetSettings = Utils.getElement('btn-reset-settings');
+
+    // Phase 15 Pause Menu elements
+    dom.pauseMenuModal = Utils.getElement('pause-menu-modal');
+    dom.pauseLevelLabel = Utils.getElement('pause-level-label');
+    dom.btnPauseResume = Utils.getElement('btn-pause-resume');
+    dom.btnPauseRestart = Utils.getElement('btn-pause-restart');
+    dom.restartConfirmBox = Utils.getElement('restart-confirm-box');
+    dom.btnConfirmRestart = Utils.getElement('btn-confirm-restart');
+    dom.btnCancelRestart = Utils.getElement('btn-cancel-restart');
+    dom.btnPauseSettings = Utils.getElement('btn-pause-settings');
+    dom.btnPauseHowto = Utils.getElement('btn-pause-howto');
+    dom.btnPauseMainmenu = Utils.getElement('btn-pause-mainmenu');
     dom.settingsFeedback = Utils.getElement('settings-feedback');
 
     // Session panel elements
@@ -348,7 +368,19 @@
     setPanelVisible(dom.creditsPanel, snapshot.mode === modes.CREDITS);
     setPanelVisible(dom.sessionPanel, snapshot.mode === modes.SESSION_READY);
     setPanelVisible(dom.envHud, snapshot.mode === modes.ENVIRONMENT_PREVIEW);
-    setPanelVisible(dom.pauseBanner, snapshot.paused);
+    setPanelVisible(
+      dom.pauseMenuModal,
+      snapshot.mode === modes.ENVIRONMENT_PREVIEW && snapshot.paused
+    );
+    setPanelVisible(
+      dom.pauseBanner,
+      snapshot.paused && snapshot.mode !== modes.ENVIRONMENT_PREVIEW
+    );
+
+    if (dom.pauseLevelLabel) {
+      const lvlInfo = Levels.getLevelByNumber(snapshot.selectedLevel);
+      if (lvlInfo) dom.pauseLevelLabel.textContent = lvlInfo.code + ' – ' + lvlInfo.title;
+    }
 
     // Pause button & top status pill
     if (dom.btnPauseToggle) {
@@ -436,6 +468,23 @@
     syncSwitch(dom.toggleMusic, snapshot.settings.musicEnabled);
     syncSwitch(dom.toggleAnimations, snapshot.settings.animationsEnabled);
     syncSwitch(dom.toggleMute, Boolean(snapshot.settings.muted));
+    syncSwitch(dom.toggleReducedMotion, Boolean(snapshot.settings.reducedMotion));
+    syncSwitch(dom.toggleParticles, snapshot.settings.particlesEnabled !== false);
+    syncSwitch(dom.toggleHints, snapshot.settings.interactionHints !== false);
+    syncSwitch(dom.toggleShowObj, snapshot.settings.showObjectives !== false);
+    syncSwitch(dom.toggleAssist, snapshot.settings.gameplayAssist !== false);
+
+    [dom.btnVfxHigh, dom.btnVfxMedium, dom.btnVfxLow].forEach(function (btn) {
+      if (!btn) return;
+      btn.classList.toggle('is-active', btn.dataset.quality === (snapshot.settings.effectsQuality || 'high'));
+    });
+
+    if (dom.objPanel) {
+      dom.objPanel.style.display = snapshot.settings.showObjectives === false ? 'none' : '';
+    }
+    if (dom.app) {
+      dom.app.dataset.animations = (snapshot.settings.animationsEnabled && !snapshot.settings.reducedMotion) ? 'on' : 'off';
+    }
     if (dom.sliderMusicVol) dom.sliderMusicVol.value = String(Math.round((snapshot.settings.musicVolume || 0.45) * 100));
     if (dom.musicVolValue) dom.musicVolValue.textContent = Math.round((snapshot.settings.musicVolume || 0.45) * 100) + '%';
     if (dom.sliderSoundVol) dom.sliderSoundVol.value = String(Math.round((snapshot.settings.soundVolume || 0.65) * 100));
@@ -897,7 +946,12 @@
 
     if (code === 'Escape') {
       if (snapshot.mode === modes.ENVIRONMENT_PREVIEW) {
+        if (dom.restartConfirmBox) setPanelVisible(dom.restartConfirmBox, false);
         GameState.togglePaused();
+        return;
+      }
+      if (snapshot.mode === modes.SETTINGS || snapshot.mode === modes.HOW_TO_PLAY) {
+        GameState.setMode(snapshot.returnMode || modes.MAIN_MENU);
         return;
       }
       if (snapshot.mode !== modes.MAIN_MENU) {
@@ -998,13 +1052,13 @@
 
     if (dom.btnHowToPlay) {
       dom.btnHowToPlay.addEventListener('click', function () {
-        GameState.setMode(modes.HOW_TO_PLAY);
+        GameState.setMode(modes.HOW_TO_PLAY, modes.MAIN_MENU);
       });
     }
 
     if (dom.btnSettings) {
       dom.btnSettings.addEventListener('click', function () {
-        GameState.setMode(modes.SETTINGS);
+        GameState.setMode(modes.SETTINGS, modes.MAIN_MENU);
       });
     }
 
@@ -1018,7 +1072,8 @@
     const closeButtons = document.querySelectorAll('[data-action="close-panel"]');
     closeButtons.forEach(function (button) {
       button.addEventListener('click', function () {
-        GameState.setMode(modes.MAIN_MENU);
+        const snap = GameState.getSnapshot();
+        GameState.setMode(snap.returnMode || modes.MAIN_MENU);
       });
     });
 
@@ -1215,6 +1270,113 @@
         if (dom.settingsFeedback) {
           dom.settingsFeedback.textContent = next ? 'All audio muted.' : 'Audio unmuted.';
         }
+      });
+    }
+
+    [dom.btnVfxHigh, dom.btnVfxMedium, dom.btnVfxLow].forEach(function (btn) {
+      if (!btn) return;
+      btn.addEventListener('click', function () {
+        GameState.updateSetting('effectsQuality', btn.dataset.quality);
+        showToast('Visual quality: ' + btn.dataset.quality.toUpperCase());
+      });
+    });
+
+    if (dom.toggleReducedMotion) {
+      dom.toggleReducedMotion.addEventListener('click', function () {
+        const next = !GameState.getSnapshot().settings.reducedMotion;
+        GameState.updateSetting('reducedMotion', next);
+      });
+    }
+
+    if (dom.toggleParticles) {
+      dom.toggleParticles.addEventListener('click', function () {
+        const next = !(GameState.getSnapshot().settings.particlesEnabled !== false);
+        GameState.updateSetting('particlesEnabled', next);
+      });
+    }
+
+    if (dom.toggleHints) {
+      dom.toggleHints.addEventListener('click', function () {
+        const next = !(GameState.getSnapshot().settings.interactionHints !== false);
+        GameState.updateSetting('interactionHints', next);
+      });
+    }
+
+    if (dom.toggleShowObj) {
+      dom.toggleShowObj.addEventListener('click', function () {
+        const next = !(GameState.getSnapshot().settings.showObjectives !== false);
+        GameState.updateSetting('showObjectives', next);
+      });
+    }
+
+    if (dom.toggleAssist) {
+      dom.toggleAssist.addEventListener('click', function () {
+        const next = !(GameState.getSnapshot().settings.gameplayAssist !== false);
+        GameState.updateSetting('gameplayAssist', next);
+      });
+    }
+
+    // Phase 15 Pause Menu Actions
+    if (dom.btnPauseResume) {
+      dom.btnPauseResume.addEventListener('click', function () {
+        if (dom.restartConfirmBox) setPanelVisible(dom.restartConfirmBox, false);
+        GameState.setPaused(false);
+      });
+    }
+
+    if (dom.btnPauseRestart) {
+      dom.btnPauseRestart.addEventListener('click', function () {
+        if (dom.restartConfirmBox) setPanelVisible(dom.restartConfirmBox, true);
+      });
+    }
+
+    if (dom.btnCancelRestart) {
+      dom.btnCancelRestart.addEventListener('click', function () {
+        if (dom.restartConfirmBox) setPanelVisible(dom.restartConfirmBox, false);
+      });
+    }
+
+    if (dom.btnConfirmRestart) {
+      dom.btnConfirmRestart.addEventListener('click', function () {
+        const lvl = GameState.getSnapshot().selectedLevel;
+        activeNetwork = null;
+        selectedComponentId = null;
+        selectedObjectId = null;
+        ensureNetworkForLevel(lvl);
+        if (playerInstance) {
+          playerInstance.reset({ x: 580, y: Player.WALKWAY_FLOOR_Y });
+        }
+        syncComponentPanel();
+        syncObjectPanel();
+        syncObjectivesPanel();
+        if (dom.restartConfirmBox) setPanelVisible(dom.restartConfirmBox, false);
+        GameState.setPaused(false);
+        showToast('Level ' + Utils.padTwoDigits(lvl) + ' restarted');
+        renderCurrentFrame();
+      });
+    }
+
+    if (dom.btnPauseSettings) {
+      dom.btnPauseSettings.addEventListener('click', function () {
+        GameState.setMode(modes.SETTINGS, modes.ENVIRONMENT_PREVIEW);
+      });
+    }
+
+    if (dom.btnPauseHowto) {
+      dom.btnPauseHowto.addEventListener('click', function () {
+        GameState.setMode(modes.HOW_TO_PLAY, modes.ENVIRONMENT_PREVIEW);
+      });
+    }
+
+    if (dom.btnPauseMainmenu) {
+      dom.btnPauseMainmenu.addEventListener('click', function () {
+        selectedComponentId = null;
+        selectedObjectId = null;
+        puzzlePanelOpen = false;
+        if (dom.restartConfirmBox) setPanelVisible(dom.restartConfirmBox, false);
+        GameState.setPaused(false);
+        GameState.setMode(modes.MAIN_MENU, modes.MAIN_MENU);
+        if (AudioMgr) AudioMgr.playBackgroundMusic('menu');
       });
     }
 

@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0B1020">
+  <meta name="description" content="UMBRA–PENUMBRA: BIMETALLIC NETWORK — a 2D HTML5 Canvas browser game architected for five playable levels.">
+  <title>UMBRA–PENUMBRA: BIMETALLIC NETWORK</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230B1020'/%3E%3Ccircle cx='32' cy='32' r='19' fill='%23211638' stroke='%23F5C76A' stroke-width='2.5'/%3E%3Ccircle cx='36' cy='30' r='14' fill='%230B1020'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+  <div id="app" class="app-shell" data-mode="BOOT" data-paused="false">
+    <!-- Full-viewport HTML5 Canvas layer -->
+    <canvas id="game-canvas" class="game-canvas" aria-label="UMBRA–PENUMBRA: BIMETALLIC NETWORK rendering canvas" tabindex="0">
+      Your browser does not support the HTML5 Canvas element.
+    </canvas>
+
+    <!-- Non-interactive UI overlay shell -->
+    <div class="ui-layer">
+      <!-- Top Navigation Bar -->
+      <header class="top-bar" role="banner">
+        <button id="btn-brand-home" class="brand-mark" type="button" aria-label="Return to title view">
+          <svg class="brand-icon" viewBox="0 0 36 36" width="28" height="28" aria-hidden="true">
+            <defs>
+              <radialGradient id="penumbraGlow" cx="50%" cy="50%" r="50%">
+                <stop offset="55%" stop-color="#F5C76A" stop-opacity="0.45"/>
+                <stop offset="100%" stop-color="#F5C76A" stop-opacity="0"/>
+              </radialGradient>
+            </defs>
+            <circle cx="18" cy="18" r="17" fill="url(#penumbraGlow)"/>
+            <circle cx="18" cy="18" r="11.5" fill="#211638" stroke="#F5C76A" stroke-width="1.6"/>
+            <circle cx="20.5" cy="16.8" r="8.8" fill="#0B1020"/>
+          </svg>
+          <span class="brand-text">
+            <span class="brand-title">UMBRA–PENUMBRA</span>
+            <span class="brand-subtitle">Bimetallic Network</span>
+          </span>
+        </button>
+
+        <nav class="top-actions" aria-label="Primary actions">
+          <span id="status-pill" class="status-pill" role="status" aria-live="polite">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span id="status-label">Initializing</span>
+          </span>
+          <button id="btn-levels-nav" class="btn btn-ghost btn-compact" type="button" aria-controls="levels-panel" aria-expanded="false">
+            Levels (5)
+          </button>
+          <button id="btn-pause-toggle" class="btn btn-ghost btn-compact" type="button" aria-pressed="false">
+            Pause
+          </button>
+        </nav>
+      </header>
+
+      <!-- Main Stage Overlay -->
+      <main class="stage-overlay" role="main">
+        <!-- Title / Hero Card -->
+        <section id="title-panel" class="glass-card hero-card" aria-labelledby="game-heading">
+          <p class="eyebrow">Phase 01 &middot; Architecture Foundation</p>
+          <h1 id="game-heading" class="hero-title">
+            UMBRA<span class="hero-dash">–</span>PENUMBRA
+          </h1>
+          <p class="hero-subtitle">Bimetallic Network</p>
+          <p class="hero-description">
+            Modular HTML5 Canvas foundation engineered for a five-level eclipse network experience.
+          </p>
+          <div class="hero-actions">
+            <button id="btn-open-levels" class="btn btn-primary" type="button">
+              View 5-Level Blueprint
+            </button>
+            <button id="btn-inspect-canvas" class="btn btn-secondary" type="button">
+              Inspect Canvas
+            </button>
+          </div>
+          <dl class="hero-meta" aria-label="Build summary">
+            <div class="meta-item">
+              <dt>Architecture</dt>
+              <dd>8 Modules</dd>
+            </div>
+            <div class="meta-item">
+              <dt>Planned Levels</dt>
+              <dd>5 Nodes</dd>
+            </div>
+            <div class="meta-item">
+              <dt>Renderer</dt>
+              <dd>Canvas 2D</dd>
+            </div>
+          </dl>
+        </section>
+
+        <!-- Five-Level Blueprint Panel -->
+        <section id="levels-panel" class="glass-card levels-card is-hidden" aria-labelledby="levels-heading" hidden>
+          <header class="panel-header">
+            <div>
+              <p class="eyebrow">Level Registry &middot; Exact Count Verified</p>
+              <h2 id="levels-heading" class="panel-title">Five-Level Architecture Blueprint</h2>
+            </div>
+            <button id="btn-close-levels" class="btn btn-ghost btn-compact" type="button" aria-label="Close level blueprint and return to title">
+              Close
+            </button>
+          </header>
+
+          <div id="levels-grid" class="levels-grid" role="listbox" aria-label="Five planned levels">
+            <!-- Populated cleanly from js/levels.js -->
+          </div>
+
+          <div id="level-detail" class="level-detail" aria-live="polite">
+            <div class="level-detail-header">
+              <span id="detail-code" class="detail-code">NODE I</span>
+              <span id="detail-status" class="badge-pending">Pending Phase 2</span>
+            </div>
+            <h3 id="detail-title" class="detail-title">First Alignment</h3>
+            <p id="detail-summary" class="detail-summary"></p>
+            <p class="detail-note">
+              Playable mechanics, entities, and objectives are intentionally deferred until Phase 2. Selecting a node highlights its orbital position on the canvas.
+            </p>
+          </div>
+        </section>
+
+        <!-- Minimal Canvas View Control -->
+        <div id="canvas-view-pill" class="canvas-view-pill is-hidden" hidden>
+          <button id="btn-show-title" class="btn btn-secondary btn-compact" type="button">
+            Show Title Card
+          </button>
+        </div>
+
+        <!-- Subtle Paused Indicator -->
+        <div id="pause-banner" class="pause-banner is-hidden" role="alert" aria-live="assertive" hidden>
+          <span class="pause-banner-title">Render Loop Paused</span>
+          <span class="pause-banner-hint">Press P, Esc, or Resume to continue.</span>
+        </div>
+      </main>
+
+      <!-- Bottom Telemetry Bar -->
+      <footer class="bottom-bar" role="contentinfo">
+        <div class="telemetry-group">
+          <span id="viewport-readout" class="telemetry-item">Canvas -- &times; --</span>
+          <span class="telemetry-separator" aria-hidden="true">&middot;</span>
+          <span id="fps-readout" class="telemetry-item">-- FPS</span>
+        </div>
+        <div class="telemetry-group telemetry-right">
+          <span id="active-node-readout" class="telemetry-item telemetry-gold">Active Blueprint: Node I</span>
+          <span class="telemetry-separator" aria-hidden="true">&middot;</span>
+          <span class="telemetry-item">v0.1.0 Phase 1</span>
+        </div>
+      </footer>
+    </div>
+
+    <!-- Noscript Fallback -->
+    <noscript>
+      <div class="noscript-banner">
+        JavaScript is required to run the UMBRA–PENUMBRA: BIMETALLIC NETWORK canvas architecture.
+      </div>
+    </noscript>
+  </div>
+
+  <!-- Modular JavaScript (strict load order, zero external dependencies, file:// safe) -->
+  <script src="js/utils.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/levels.js"></script>
+  <script src="js/player.js"></script>
+  <script src="js/gameState.js"></script>
+  <script src="js/input.js"></script>
+  <script src="js/renderer.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

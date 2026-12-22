@@ -1,0 +1,25 @@
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor & IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Logs & temporary files
+*.log
+*.tmp
+*.bak
+
+# Environment & local overrides
+.env
+.env.local
+
+# Node / tooling (not required in Phase 1, reserved for future use)
+node_modules/
+dist/
+coverage/

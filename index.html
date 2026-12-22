@@ -232,6 +232,33 @@
 
             <div class="setting-row">
               <div class="setting-info">
+                <span class="setting-name" id="label-music-vol">Music Volume</span>
+                <span id="music-vol-value" class="setting-desc">45%</span>
+              </div>
+              <input id="slider-music-vol" class="comp-slider audio-slider" type="range" min="0" max="100" step="5" value="45" aria-labelledby="label-music-vol">
+            </div>
+
+            <div class="setting-row">
+              <div class="setting-info">
+                <span class="setting-name" id="label-sound-vol">Sound Effects Volume</span>
+                <span id="sound-vol-value" class="setting-desc">65%</span>
+              </div>
+              <input id="slider-sound-vol" class="comp-slider audio-slider" type="range" min="0" max="100" step="5" value="65" aria-labelledby="label-sound-vol">
+            </div>
+
+            <div class="setting-row">
+              <div class="setting-info">
+                <span class="setting-name" id="label-mute">Mute All Audio</span>
+                <span class="setting-desc">Silence all music and sound effects</span>
+              </div>
+              <button id="toggle-mute" class="switch-btn" type="button" role="switch" aria-checked="false" aria-labelledby="label-mute">
+                <span class="switch-track"><span class="switch-thumb"></span></span>
+                <span class="switch-text">Off</span>
+              </button>
+            </div>
+
+            <div class="setting-row">
+              <div class="setting-info">
                 <span class="setting-name" id="label-animations">Animations</span>
                 <span class="setting-desc">Lighting motion, particles, and transitions</span>
               </div>
@@ -546,7 +573,7 @@
 
       <!-- Bottom Telemetry / Version Footer -->
       <footer class="bottom-bar" role="contentinfo">
-        <span class="footer-note">v1.2.0 &middot; Phase 12 Build</span>
+        <span class="footer-note">v1.3.0 &middot; Phase 13 Build</span>
         <span id="viewport-readout" class="footer-note footer-mono">Canvas -- &times; --</span>
       </footer>
     </div>
@@ -565,6 +592,7 @@
   <script src="js/player.js"></script>
   <script src="js/gameState.js"></script>
   <script src="js/input.js"></script>
+  <script src="js/audio.js"></script>
   <script src="js/lighting.js"></script>
   <script src="js/bimetallicNetwork.js"></script>
   <script src="js/circuitLatch.js"></script>

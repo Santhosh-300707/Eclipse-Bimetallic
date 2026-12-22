@@ -40,7 +40,10 @@
     return {
       soundEnabled: typeof saved.soundEnabled === 'boolean' ? saved.soundEnabled : defaults.soundEnabled,
       musicEnabled: typeof saved.musicEnabled === 'boolean' ? saved.musicEnabled : defaults.musicEnabled,
-      animationsEnabled: typeof saved.animationsEnabled === 'boolean' ? saved.animationsEnabled : defaults.animationsEnabled
+      animationsEnabled: typeof saved.animationsEnabled === 'boolean' ? saved.animationsEnabled : defaults.animationsEnabled,
+      musicVolume: Utils.isFiniteNumber(saved.musicVolume) ? Utils.clamp(saved.musicVolume, 0, 1) : defaults.musicVolume,
+      soundVolume: Utils.isFiniteNumber(saved.soundVolume) ? Utils.clamp(saved.soundVolume, 0, 1) : defaults.soundVolume,
+      muted: typeof saved.muted === 'boolean' ? saved.muted : defaults.muted
     };
   }
 
@@ -233,11 +236,13 @@
     if (!VALID_SETTINGS.has(key)) {
       return false;
     }
-    const boolValue = Boolean(value);
-    if (state.settings[key] === boolValue) {
+    const normalized = typeof Config.DEFAULT_SETTINGS[key] === 'number'
+      ? Utils.clamp(Number(value), 0, 1)
+      : Boolean(value);
+    if (state.settings[key] === normalized) {
       return false;
     }
-    state.settings[key] = boolValue;
+    state.settings[key] = normalized;
     writeStorage(Config.STORAGE_KEYS.settings, state.settings);
     notify('settings');
     return true;

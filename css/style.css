@@ -1690,6 +1690,10 @@ kbd {
   margin-top: 0.65rem;
 }
 
+.audio-slider {
+  max-width: 140px;
+}
+
 .toast-message {
   position: absolute;
   bottom: var(--space-3);

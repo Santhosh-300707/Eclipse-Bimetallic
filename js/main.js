@@ -15,6 +15,7 @@
   const Player = namespace.Player;
   const GameState = namespace.GameState;
   const Input = namespace.Input;
+  const AudioMgr = namespace.Audio;
   const Renderer = namespace.Renderer;
 
   if (!Utils || !Config || !Levels || !Player || !GameState || !Input || !Renderer) {
@@ -116,6 +117,11 @@
     dom.toggleSound = Utils.getElement('toggle-sound');
     dom.toggleMusic = Utils.getElement('toggle-music');
     dom.toggleAnimations = Utils.getElement('toggle-animations');
+    dom.sliderMusicVol = Utils.getElement('slider-music-vol');
+    dom.musicVolValue = Utils.getElement('music-vol-value');
+    dom.sliderSoundVol = Utils.getElement('slider-sound-vol');
+    dom.soundVolValue = Utils.getElement('sound-vol-value');
+    dom.toggleMute = Utils.getElement('toggle-mute');
     dom.btnResetSettings = Utils.getElement('btn-reset-settings');
     dom.settingsFeedback = Utils.getElement('settings-feedback');
 
@@ -425,10 +431,20 @@
       }
     }
 
-    // Settings switches
+    // Settings switches & audio sliders
     syncSwitch(dom.toggleSound, snapshot.settings.soundEnabled);
     syncSwitch(dom.toggleMusic, snapshot.settings.musicEnabled);
     syncSwitch(dom.toggleAnimations, snapshot.settings.animationsEnabled);
+    syncSwitch(dom.toggleMute, Boolean(snapshot.settings.muted));
+    if (dom.sliderMusicVol) dom.sliderMusicVol.value = String(Math.round((snapshot.settings.musicVolume || 0.45) * 100));
+    if (dom.musicVolValue) dom.musicVolValue.textContent = Math.round((snapshot.settings.musicVolume || 0.45) * 100) + '%';
+    if (dom.sliderSoundVol) dom.sliderSoundVol.value = String(Math.round((snapshot.settings.soundVolume || 0.65) * 100));
+    if (dom.soundVolValue) dom.soundVolValue.textContent = Math.round((snapshot.settings.soundVolume || 0.65) * 100) + '%';
+    if (AudioMgr) {
+      AudioMgr.applySettings(snapshot.settings);
+      if (snapshot.paused) AudioMgr.pauseBackgroundMusic();
+      else AudioMgr.resumeBackgroundMusic();
+    }
 
     // Session Ready view
     if (snapshot.mode === modes.SESSION_READY && activeLevel) {
@@ -806,6 +822,11 @@
             network: activeNetwork,
             lighting: Lighting
           });
+          if (AudioMgr) {
+            if (obj.type === 'reflector_mirror') AudioMgr.playSoundEffect('mirror');
+            else if (obj.type === 'light_switch' || obj.type === 'circuit_switch') AudioMgr.playSoundEffect('switch');
+            else AudioMgr.playSoundEffect('interact');
+          }
           showToast(res.message);
           syncObjectPanel();
           if (selectedComponentId) syncComponentPanel();
@@ -1093,6 +1114,7 @@
           return l.id === comp.id;
         });
         if (latch && CircuitLatch.activateCircuitLatch(latch)) {
+          if (AudioMgr) AudioMgr.playSoundEffect('latch_activate');
           showToast('Activating ' + latch.name + '...');
           syncComponentPanel();
         }
@@ -1170,6 +1192,47 @@
         Renderer.render(GameState.getSnapshot(), elapsedRenderTime);
       });
     }
+
+    if (dom.sliderMusicVol) {
+      dom.sliderMusicVol.addEventListener('input', function () {
+        const val = Number(dom.sliderMusicVol.value) / 100;
+        GameState.updateSetting('musicVolume', val);
+      });
+    }
+
+    if (dom.sliderSoundVol) {
+      dom.sliderSoundVol.addEventListener('input', function () {
+        const val = Number(dom.sliderSoundVol.value) / 100;
+        GameState.updateSetting('soundVolume', val);
+        if (AudioMgr) AudioMgr.playSoundEffect('click');
+      });
+    }
+
+    if (dom.toggleMute) {
+      dom.toggleMute.addEventListener('click', function () {
+        const next = !GameState.getSnapshot().settings.muted;
+        GameState.updateSetting('muted', next);
+        if (dom.settingsFeedback) {
+          dom.settingsFeedback.textContent = next ? 'All audio muted.' : 'Audio unmuted.';
+        }
+      });
+    }
+
+    // Unlock Web Audio cleanly after first user interaction
+    function unlockAudioOnce() {
+      if (AudioMgr) {
+        AudioMgr.initializeAudio();
+        AudioMgr.applySettings(GameState.getSnapshot().settings);
+        const snap = GameState.getSnapshot();
+        AudioMgr.playBackgroundMusic(
+          snap.mode === modes.ENVIRONMENT_PREVIEW ? 'level-' + snap.selectedLevel : 'menu'
+        );
+      }
+      global.removeEventListener('pointerdown', unlockAudioOnce);
+      global.removeEventListener('keydown', unlockAudioOnce);
+    }
+    global.addEventListener('pointerdown', unlockAudioOnce, { once: true });
+    global.addEventListener('keydown', unlockAudioOnce, { once: true });
   }
 
   function getActiveInteractable(snapshot, playerSnapshot) {
@@ -1355,8 +1418,10 @@
             if (AdvancedPuzzles && net.puzzle) {
               const completedStage = AdvancedPuzzles.updatePuzzleStage(net.puzzle, { network: net });
               if (completedStage) {
+                if (AudioMgr) AudioMgr.playSoundEffect('stage_complete');
                 showToast('Stage complete: ' + completedStage.name);
                 if (net.puzzle.completed) {
+                  if (AudioMgr) AudioMgr.playSoundEffect('level_complete');
                   showToast('Puzzle Complete: ' + net.puzzle.name + '!');
                 }
               }

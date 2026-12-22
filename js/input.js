@@ -68,6 +68,9 @@
   function handlePointerDown(event) {
     updatePointerCoords(event);
     pointer.isDown = true;
+    if (typeof callbacks.onPointerClick === 'function') {
+      callbacks.onPointerClick(pointer.x, pointer.y, event);
+    }
   }
 
   function handlePointerUp() {
@@ -127,9 +130,37 @@
     return pressedKeys.has(code);
   }
 
+  function isRunning() {
+    return pressedKeys.has('ShiftLeft') || pressedKeys.has('ShiftRight');
+  }
+
+  /**
+   * Returns a normalized 2D movement vector from WASD and Arrow keys.
+   * Diagonal input is normalized so movement speed stays consistent.
+   */
+  function getMovementVector() {
+    let dx = 0;
+    let dy = 0;
+
+    if (pressedKeys.has('KeyA') || pressedKeys.has('ArrowLeft')) dx -= 1;
+    if (pressedKeys.has('KeyD') || pressedKeys.has('ArrowRight')) dx += 1;
+    if (pressedKeys.has('KeyW') || pressedKeys.has('ArrowUp')) dy -= 1;
+    if (pressedKeys.has('KeyS') || pressedKeys.has('ArrowDown')) dy += 1;
+
+    if (dx !== 0 && dy !== 0) {
+      const invLen = 1 / Math.hypot(dx, dy);
+      dx *= invLen;
+      dy *= invLen;
+    }
+
+    return { dx, dy };
+  }
+
   function getSnapshot() {
     return {
       pressedKeys: Array.from(pressedKeys),
+      movement: getMovementVector(),
+      running: isRunning(),
       pointer: { ...pointer }
     };
   }
@@ -138,6 +169,8 @@
     init,
     destroy,
     isKeyDown,
+    isRunning,
+    getMovementVector,
     getSnapshot
   });
 })(window);

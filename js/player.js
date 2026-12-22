@@ -40,17 +40,22 @@
     const entity = {
       x: Utils.isFiniteNumber(spawn.x) ? spawn.x : defaults.spawnX,
       y: Utils.isFiniteNumber(spawn.y) ? spawn.y : DEFAULT_WALKWAY_Y,
-      width: 44,
-      height: 72,
-      speed: 220,
+      width: defaults.width || 44,
+      height: defaults.height || 72,
+      walkSpeed: defaults.walkSpeed || 210,
+      runSpeed: defaults.runSpeed || 345,
+      speed: defaults.walkSpeed || 210,
       facing: 'right',
       animationState: 'idle',
       animationFrame: 0,
       animationTime: 0,
+      interactTimer: 0,
       visible: true,
       vx: 0,
       vy: 0,
-      active: false
+      active: false,
+      stepParticleTimer: 0,
+      particles: []
     };
 
     return entity;
@@ -213,8 +218,140 @@
    * Renders the original Observatory Explorer character on canvas.
    * Coordinates (player.x, player.y) denote the bottom-center foot contact point.
    */
+  function triggerInteract(player) {
+    if (!player) return;
+    player.interactTimer = 0.55;
+    setPlayerAnimation(player, 'interact');
+  }
+
+  function updateStepParticles(player, dt, moving, running) {
+    // Update existing dust particles
+    for (let i = player.particles.length - 1; i >= 0; i -= 1) {
+      const p = player.particles[i];
+      p.life -= dt;
+      if (p.life <= 0) {
+        player.particles.splice(i, 1);
+      } else {
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.alpha = p.life / p.maxLife;
+      }
+    }
+
+    if (!moving) {
+      player.stepParticleTimer = 0;
+      return;
+    }
+
+    player.stepParticleTimer -= dt;
+    if (player.stepParticleTimer <= 0) {
+      player.stepParticleTimer = running ? 0.11 : 0.2;
+      const dir = player.facing === 'left' ? 1 : -1;
+      player.particles.push({
+        x: player.x + dir * 6,
+        y: player.y - 2,
+        vx: dir * (18 + Math.random() * 24),
+        vy: -14 - Math.random() * 18,
+        r: running ? 2.8 : 2.1,
+        life: 0.36,
+        maxLife: 0.36,
+        alpha: 1
+      });
+    }
+  }
+
+  function resolveCollisions(player, bounds, obstacles) {
+    const halfW = player.width * 0.42;
+    const minX = (bounds && Utils.isFiniteNumber(bounds.minX) ? bounds.minX : 96) + halfW;
+    const maxX = (bounds && Utils.isFiniteNumber(bounds.maxX) ? bounds.maxX : 1184) - halfW;
+    const minY = bounds && Utils.isFiniteNumber(bounds.minY) ? bounds.minY : 408;
+    const maxY = bounds && Utils.isFiniteNumber(bounds.maxY) ? bounds.maxY : DEFAULT_WALKWAY_Y;
+
+    player.x = Utils.clamp(player.x, minX, maxX);
+    player.y = Utils.clamp(player.y, minY, maxY);
+
+    if (Array.isArray(obstacles)) {
+      for (let i = 0; i < obstacles.length; i += 1) {
+        const obs = obstacles[i];
+        const pLeft = player.x - halfW;
+        const pRight = player.x + halfW;
+        const pTop = player.y - 16;
+        const pBottom = player.y;
+
+        if (
+          pRight > obs.x &&
+          pLeft < obs.x + obs.width &&
+          pBottom > obs.y &&
+          pTop < obs.y + obs.height
+        ) {
+          const overlapLeft = pRight - obs.x;
+          const overlapRight = obs.x + obs.width - pLeft;
+          if (overlapLeft < overlapRight) {
+            player.x = obs.x - halfW;
+          } else {
+            player.x = obs.x + obs.width + halfW;
+          }
+        }
+      }
+    }
+  }
+
+  function updatePlayerMovement(player, deltaSeconds, inputSnapshot, bounds, obstacles) {
+    if (!player || !player.visible) return;
+    const dt = Utils.isFiniteNumber(deltaSeconds) ? Math.max(0, deltaSeconds) : 0;
+
+    if (player.interactTimer > 0) {
+      player.interactTimer = Math.max(0, player.interactTimer - dt);
+    }
+
+    const movement = (inputSnapshot && inputSnapshot.movement) || { dx: 0, dy: 0 };
+    const running = Boolean(inputSnapshot && inputSnapshot.running);
+    const moving = movement.dx !== 0 || movement.dy !== 0;
+
+    const targetSpeed = running ? player.runSpeed : player.walkSpeed;
+    player.speed = targetSpeed;
+    player.vx = movement.dx * targetSpeed;
+    player.vy = movement.dy * targetSpeed;
+
+    player.x += player.vx * dt;
+    player.y += player.vy * dt;
+
+    resolveCollisions(player, bounds, obstacles);
+
+    if (movement.dx < -0.05) {
+      player.facing = 'left';
+    } else if (movement.dx > 0.05) {
+      player.facing = 'right';
+    }
+
+    if (moving) {
+      player.interactTimer = 0;
+      setPlayerAnimation(player, running ? 'run' : 'walk');
+    } else if (player.interactTimer <= 0) {
+      setPlayerAnimation(player, 'idle');
+    }
+
+    updateStepParticles(player, dt, moving, running);
+    updatePlayerAnimation(player, dt);
+  }
+
+  function drawMovementParticles(ctx, player) {
+    if (!player || !player.particles || player.particles.length === 0) return;
+    ctx.save();
+    for (let i = 0; i < player.particles.length; i += 1) {
+      const p = player.particles[i];
+      ctx.fillStyle = 'rgba(245, 199, 106, ' + (p.alpha * 0.55).toFixed(3) + ')';
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r * (0.65 + p.alpha * 0.35), 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
   function drawPlayer(ctx, player) {
     if (!ctx || !player || !player.visible) return;
+
+    drawMovementParticles(ctx, player);
 
     const pose = getPose(player);
     const dir = player.facing === 'left' ? -1 : 1;
@@ -427,14 +564,24 @@
       setFacing: function (direction) {
         return setFacing(model, direction);
       },
-      update: function (deltaSeconds) {
-        updatePlayerAnimation(model, deltaSeconds);
+      triggerInteract: function () {
+        triggerInteract(model);
+      },
+      update: function (deltaSeconds, inputSnapshot, bounds, obstacles) {
+        if (inputSnapshot && inputSnapshot.movement) {
+          updatePlayerMovement(model, deltaSeconds, inputSnapshot, bounds, obstacles);
+        } else {
+          updatePlayerAnimation(model, deltaSeconds);
+        }
       },
       draw: function (ctx) {
         drawPlayer(ctx, model);
       },
       getSnapshot: function () {
-        return { ...model };
+        return {
+          ...model,
+          particles: model.particles.slice()
+        };
       }
     });
   }
@@ -443,6 +590,8 @@
     create: createPlayerController,
     createEntity: createPlayer,
     updatePlayerAnimation,
+    updatePlayerMovement,
+    triggerInteract,
     setPlayerAnimation,
     resetPlayerAnimation,
     setFacing,

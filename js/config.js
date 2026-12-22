@@ -11,8 +11,8 @@
   const Config = Utils.deepFreeze({
     TITLE: 'UMBRA – PENUMBRA',
     SUBTITLE: 'BIMETALLIC NETWORK',
-    VERSION: '0.3.0',
-    PHASE: 3,
+    VERSION: '0.5.0',
+    PHASE: 5,
     TOTAL_LEVELS: 5,
 
     CANVAS: {
@@ -71,12 +71,15 @@
       ENVIRONMENT_PREVIEW: 'ENVIRONMENT_PREVIEW'
     },
 
-    // Structural player defaults preserved from Phase 1 for Phase 3+ gameplay
+    // Structural player defaults prepared for movement & interaction
     PLAYER_DEFAULTS: {
-      width: 32,
-      height: 32,
-      spawnX: 640,
-      spawnY: 360
+      width: 44,
+      height: 72,
+      spawnX: 580,
+      spawnY: 548,
+      walkSpeed: 210,
+      runSpeed: 345,
+      interactRadius: 78
     }
   });
 

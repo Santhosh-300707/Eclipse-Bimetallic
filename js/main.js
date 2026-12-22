@@ -403,11 +403,40 @@
     }
   }
 
+  function handleCanvasClick(screenX, screenY) {
+    const snapshot = GameState.getSnapshot();
+    if (snapshot.mode !== Config.MODES.ENVIRONMENT_PREVIEW || snapshot.paused) return;
+    if (!Environment || !playerInstance) return;
+
+    const dims = Renderer.getDimensions();
+    const worldPt = Environment.screenToWorld(screenX, screenY, dims.width, dims.height);
+    const items = Environment.getInteractables(snapshot.selectedLevel);
+    const pSnap = playerInstance.getSnapshot();
+
+    for (let i = 0; i < items.length; i += 1) {
+      const item = items[i];
+      if (Math.hypot(worldPt.x - item.x, worldPt.y - item.y) <= 38) {
+        const distToPlayer = Math.hypot(pSnap.x - item.x, pSnap.y - 24 - item.y);
+        if (distToPlayer <= Math.max(Config.PLAYER_DEFAULTS.interactRadius, item.radius + 36)) {
+          playerInstance.triggerInteract();
+          showToast(item.name + ' ready (Phase 6+)');
+        } else {
+          showToast('Move closer to ' + item.name);
+        }
+        return;
+      }
+    }
+  }
+
   function handleKeyAction(code) {
     const snapshot = GameState.getSnapshot();
     const modes = Config.MODES;
 
     if (code === 'Escape') {
+      if (snapshot.mode === modes.ENVIRONMENT_PREVIEW) {
+        GameState.togglePaused();
+        return;
+      }
       if (snapshot.mode !== modes.MAIN_MENU) {
         GameState.setMode(modes.MAIN_MENU);
         return;
@@ -421,7 +450,27 @@
       return;
     }
 
-    if (snapshot.mode === modes.LEVEL_SELECT || snapshot.mode === modes.ENVIRONMENT_PREVIEW) {
+    if (code === 'Space' && snapshot.mode === modes.ENVIRONMENT_PREVIEW && !snapshot.paused) {
+      if (Environment && playerInstance) {
+        const pSnap = playerInstance.getSnapshot();
+        const nearest = Environment.findNearestInteractable(
+          snapshot.selectedLevel,
+          pSnap.x,
+          pSnap.y,
+          Config.PLAYER_DEFAULTS.interactRadius
+        );
+        if (nearest) {
+          playerInstance.triggerInteract();
+          showToast(nearest.name + ' ready (Phase 6+)');
+        } else {
+          playerInstance.triggerInteract();
+          showToast('No interactive object in range');
+        }
+      }
+      return;
+    }
+
+    if (snapshot.mode === modes.LEVEL_SELECT) {
       if (code === 'ArrowRight' || code === 'ArrowDown') {
         GameState.stepSelectedLevel(1);
       } else if (code === 'ArrowLeft' || code === 'ArrowUp') {
@@ -561,10 +610,23 @@
     }
   }
 
+  function getActiveInteractable(snapshot, playerSnapshot) {
+    if (!Environment || !playerSnapshot || snapshot.mode !== Config.MODES.ENVIRONMENT_PREVIEW) {
+      return null;
+    }
+    return Environment.findNearestInteractable(
+      snapshot.selectedLevel,
+      playerSnapshot.x,
+      playerSnapshot.y,
+      Config.PLAYER_DEFAULTS.interactRadius
+    );
+  }
+
   function renderCurrentFrame() {
     const snapshot = GameState.getSnapshot();
     const playerSnapshot = playerInstance ? playerInstance.getSnapshot() : null;
-    Renderer.render(snapshot, elapsedRenderTime, playerSnapshot);
+    const activeInteractable = getActiveInteractable(snapshot, playerSnapshot);
+    Renderer.render(snapshot, elapsedRenderTime, playerSnapshot, activeInteractable);
   }
 
   function handleResize() {
@@ -597,16 +659,24 @@
     if (!snapshot.paused && snapshot.settings.animationsEnabled) {
       elapsedRenderTime += deltaSeconds;
 
-      // Update delta-time player animation (movement mechanics begin in Phase 5)
+      // Update real-time player movement in observatory view; idle-animate elsewhere
       if (playerInstance) {
-        playerInstance.update(deltaSeconds, Input.getSnapshot(), {
-          width: Config.CANVAS.logicalWidth,
-          height: Config.CANVAS.logicalHeight
-        });
+        if (snapshot.mode === Config.MODES.ENVIRONMENT_PREVIEW && Environment) {
+          playerInstance.update(
+            deltaSeconds,
+            Input.getSnapshot(),
+            Environment.getPlayableBounds(),
+            Environment.getObstacles()
+          );
+        } else {
+          playerInstance.update(deltaSeconds);
+        }
       }
 
+      const playerSnapshot = playerInstance ? playerInstance.getSnapshot() : null;
+      const activeInteractable = getActiveInteractable(snapshot, playerSnapshot);
       GameState.recordFrame(deltaSeconds, elapsedRenderTime);
-      Renderer.render(snapshot, elapsedRenderTime, playerInstance ? playerInstance.getSnapshot() : null);
+      Renderer.render(snapshot, elapsedRenderTime, playerSnapshot, activeInteractable);
     }
 
     rafId = requestAnimationFrame(renderFrame);
@@ -628,7 +698,10 @@
     const dims = Renderer.init(dom.canvas);
     GameState.updateViewport(dims.width, dims.height, dims.dpr);
 
-    Input.init(dom.canvas, { onKeyAction: handleKeyAction });
+    Input.init(dom.canvas, {
+      onKeyAction: handleKeyAction,
+      onPointerClick: handleCanvasClick
+    });
     bindUiEvents();
 
     unsubscribeState = GameState.subscribe(function (snapshot) {

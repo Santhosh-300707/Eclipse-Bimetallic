@@ -1175,9 +1175,135 @@
   }
 
   /* ------------------------------------------------------------------------
+     CAMERA, COLLISION & INTERACTION HELPERS (PHASE 5)
+     ------------------------------------------------------------------------ */
+  function getPlayableBounds() {
+    return {
+      minX: 96,
+      maxX: WORLD_W - 96,
+      minY: 486,
+      maxY: WALKWAY_Y
+    };
+  }
+
+  function getObstacles() {
+    // Solid perimeter pillars flanking the observatory interior
+    return [
+      { x: 64, y: 140, width: 26, height: WALKWAY_Y - 140 },
+      { x: WORLD_W - 90, y: 140, width: 26, height: WALKWAY_Y - 140 }
+    ];
+  }
+
+  function getInteractables(levelNumber) {
+    const env = getEnvironmentConfig(levelNumber);
+    const items = [];
+
+    env.controlPanels.forEach(function (panel, idx) {
+      items.push({
+        id: 'panel-' + (idx + 1),
+        type: 'control_panel',
+        name: 'Bimetallic Control Panel ' + Utils.padTwoDigits(idx + 1),
+        hint: 'SPACE / Click',
+        x: panel.x,
+        y: panel.y - 28,
+        radius: 68
+      });
+    });
+
+    env.circuitLatches.forEach(function (latch, idx) {
+      items.push({
+        id: 'latch-' + (idx + 1),
+        type: 'circuit_latch',
+        name: 'Circuit Latch ' + Utils.padTwoDigits(idx + 1),
+        hint: 'SPACE / Click',
+        x: latch.x,
+        y: latch.y,
+        radius: 62
+      });
+    });
+
+    return items;
+  }
+
+  function findNearestInteractable(levelNumber, x, y, maxRadius) {
+    const items = getInteractables(levelNumber);
+    let nearest = null;
+    let bestDist = Utils.isFiniteNumber(maxRadius) ? maxRadius : 78;
+
+    for (let i = 0; i < items.length; i += 1) {
+      const item = items[i];
+      const dist = Math.hypot(x - item.x, y - 24 - item.y);
+      const limit = Math.max(bestDist, item.radius);
+      if (dist <= limit && dist < bestDist) {
+        bestDist = dist;
+        nearest = item;
+      }
+    }
+    return nearest;
+  }
+
+  function getViewportTransform(viewportW, viewportH) {
+    const scale = Math.min(viewportW / WORLD_W, viewportH / WORLD_H);
+    const offsetX = (viewportW - WORLD_W * scale) * 0.5;
+    const offsetY = (viewportH - WORLD_H * scale) * 0.5;
+    return { scale, offsetX, offsetY };
+  }
+
+  function screenToWorld(screenX, screenY, viewportW, viewportH) {
+    const t = getViewportTransform(viewportW, viewportH);
+    return {
+      x: (screenX - t.offsetX) / (t.scale || 1),
+      y: (screenY - t.offsetY) / (t.scale || 1)
+    };
+  }
+
+  function drawInteractionPrompt(ctx, interactable, elapsedTime) {
+    if (!interactable) return;
+    const bob = Math.sin(elapsedTime * 3.2) * 3;
+    const x = interactable.x;
+    const y = interactable.y - 60 + bob;
+
+    ctx.save();
+
+    // Subtle target ring around the interactive object
+    ctx.strokeStyle = 'rgba(245, 199, 106, 0.72)';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.arc(interactable.x, interactable.y, 24 + Math.sin(elapsedTime * 3.2) * 2.5, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Floating rounded pill showing object name & hint
+    ctx.font = '600 11px "Segoe UI", system-ui, sans-serif';
+    const nameW = ctx.measureText(interactable.name).width;
+    ctx.font = '500 10px "Cascadia Code", Consolas, monospace';
+    const hintW = ctx.measureText(interactable.hint).width;
+    const boxW = Math.max(nameW, hintW) + 28;
+    const boxH = 38;
+
+    ctx.fillStyle = 'rgba(11, 16, 32, 0.9)';
+    ctx.strokeStyle = 'rgba(245, 199, 106, 0.78)';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.roundRect(x - boxW * 0.5, y - boxH * 0.5, boxW, boxH, 9);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#F5F5F7';
+    ctx.font = '600 11px "Segoe UI", system-ui, sans-serif';
+    ctx.fillText(interactable.name, x, y - 7);
+    ctx.fillStyle = '#F5C76A';
+    ctx.font = '500 10px "Cascadia Code", Consolas, monospace';
+    ctx.fillText(interactable.hint, x, y + 9);
+
+    ctx.restore();
+  }
+
+  /* ------------------------------------------------------------------------
      PUBLIC RENDER ENTRYPOINT
      ------------------------------------------------------------------------ */
-  function render(ctx, viewportW, viewportH, levelNumber, elapsedTime, animated, playerSnapshot) {
+  function render(ctx, viewportW, viewportH, levelNumber, elapsedTime, animated, playerSnapshot, activeInteractable) {
     if (!ctx || viewportW === 0 || viewportH === 0) return;
 
     const env = getEnvironmentConfig(levelNumber);
@@ -1195,14 +1321,12 @@
     // 1. Edge-to-edge sky backdrop
     drawBackground(ctx, env, renderTime, viewportW, viewportH);
 
-    // Compute uniform aspect-fit transform for the 1280x720 world
-    const scale = Math.min(viewportW / WORLD_W, viewportH / WORLD_H);
-    const offsetX = (viewportW - WORLD_W * scale) * 0.5;
-    const offsetY = (viewportH - WORLD_H * scale) * 0.5;
+    // Compute uniform aspect-fit camera transform for the 1280x720 world
+    const transform = getViewportTransform(viewportW, viewportH);
 
     ctx.save();
-    ctx.translate(offsetX, offsetY);
-    ctx.scale(scale, scale);
+    ctx.translate(transform.offsetX, transform.offsetY);
+    ctx.scale(transform.scale, transform.scale);
 
     // 2. Layered Observatory Interior Pipeline
     drawCosmicScenery(ctx, env, renderTime);
@@ -1213,6 +1337,9 @@
     drawLightingZones(ctx, env, renderTime);
     if (Player && playerSnapshot) {
       Player.drawPlayer(ctx, playerSnapshot);
+    }
+    if (activeInteractable) {
+      drawInteractionPrompt(ctx, activeInteractable, renderTime);
     }
     drawAtmosphere(ctx, env, renderTime);
 
@@ -1226,6 +1353,11 @@
     getAllConfigs: function () {
       return LEVEL_ENVIRONMENTS;
     },
+    getPlayableBounds,
+    getObstacles,
+    getInteractables,
+    findNearestInteractable,
+    screenToWorld,
     render,
     // Individual layer helpers exposed for maintainability & future extensions
     drawBackground,

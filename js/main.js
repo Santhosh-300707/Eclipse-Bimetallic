@@ -603,6 +603,11 @@
       levelCompletionShown = false;
       selectedComponentId = null;
       selectedObjectId = null;
+      if (playerInstance) {
+        const lvlCfg = Levels.getLevelByNumber(levelNumber);
+        const spawnX = (lvlCfg && lvlCfg.spawn && Utils.isFiniteNumber(lvlCfg.spawn.x)) ? lvlCfg.spawn.x : 580;
+        playerInstance.reset({ x: spawnX, y: Player.WALKWAY_FLOOR_Y });
+      }
     }
     return activeNetwork;
   }
@@ -1628,6 +1633,15 @@
         percent: status.percent
       };
       GameState.completeLevel(lvl, stats);
+      if (fullSaveData && fullSaveData.stats) {
+        fullSaveData.stats.levelsCompleted = (fullSaveData.stats.levelsCompleted || 0) + 1;
+        fullSaveData.stats.objectivesCompleted = (fullSaveData.stats.objectivesCompleted || 0) + stats.objectivesCompleted;
+        fullSaveData.stats.puzzlesCompleted = (fullSaveData.stats.puzzlesCompleted || 0) + 1;
+        if (lvl >= Levels.getLevelCount()) {
+          fullSaveData.stats.completedSessions = (fullSaveData.stats.completedSessions || 0) + 1;
+        }
+      }
+      performAutoSave();
 
       const levelInfo = Levels.getLevelByNumber(lvl);
       const isFinal = lvl >= Levels.getLevelCount();
@@ -1725,6 +1739,10 @@
                 const prevStatus = latch.status;
                 CircuitLatch.updateLatchStatus(latch, comp, comp.lightZone || 'UMBRA', net, deltaSeconds);
                 if (prevStatus === 'ACTIVATING' && latch.status === 'ACTIVATED') {
+                  if (fullSaveData && fullSaveData.stats) {
+                    fullSaveData.stats.latchesActivated = (fullSaveData.stats.latchesActivated || 0) + 1;
+                  }
+                  performAutoSave();
                   showToast(latch.name + ' Activated!');
                 }
               }

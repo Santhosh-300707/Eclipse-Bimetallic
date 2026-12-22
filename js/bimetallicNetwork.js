@@ -13,11 +13,11 @@
    * Individual level layouts will consume these profiles in later phases.
    */
   const LEVEL_DIFFICULTY_PROFILES = Utils.deepFreeze({
-    1: { level: 1, label: 'Basic Calibration', tempTolerance: 8, alignmentTolerance: 6, sensitivity: 0.45, requiredNodes: 2 },
-    2: { level: 2, label: 'Dual Alignment', tempTolerance: 6, alignmentTolerance: 4.5, sensitivity: 0.55, requiredNodes: 2 },
-    3: { level: 3, label: 'Thermal Shift', tempTolerance: 5, alignmentTolerance: 4, sensitivity: 0.7, requiredNodes: 3 },
-    4: { level: 4, label: 'Interconnected Relay', tempTolerance: 4, alignmentTolerance: 3.5, sensitivity: 0.8, requiredNodes: 3 },
-    5: { level: 5, label: 'Grand Convergence', tempTolerance: 3, alignmentTolerance: 3, sensitivity: 0.9, requiredNodes: 3 }
+    1: { level: 1, label: 'Easy · Basic Calibration', tempTolerance: 9, alignmentTolerance: 6.5, sensitivity: 0.45, requiredNodes: 2 },
+    2: { level: 2, label: 'Easy-Med · Dual Alignment', tempTolerance: 7.5, alignmentTolerance: 5.5, sensitivity: 0.55, requiredNodes: 2 },
+    3: { level: 3, label: 'Medium · Thermal Shift', tempTolerance: 6.5, alignmentTolerance: 4.8, sensitivity: 0.68, requiredNodes: 3 },
+    4: { level: 4, label: 'Med-Hard · Interconnected Relay', tempTolerance: 5.5, alignmentTolerance: 4.0, sensitivity: 0.78, requiredNodes: 3 },
+    5: { level: 5, label: 'Hard · Grand Convergence', tempTolerance: 4.5, alignmentTolerance: 3.5, sensitivity: 0.85, requiredNodes: 3 }
   });
 
   const DEFAULT_MIN_TEMP = 0;

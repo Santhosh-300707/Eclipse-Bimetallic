@@ -23,7 +23,44 @@
   const DEFAULT_MIN_TEMP = 0;
   const DEFAULT_MAX_TEMP = 100;
   const DEFAULT_NEUTRAL_TEMP = 50;
+  const DEFAULT_ENV_TEMP = 22;
   const MAX_BEND_DEGREES = 32;
+
+  function clampTemperature(value, minTemp, maxTemp) {
+    const min = Utils.isFiniteNumber(minTemp) ? minTemp : DEFAULT_MIN_TEMP;
+    const max = Utils.isFiniteNumber(maxTemp) ? maxTemp : DEFAULT_MAX_TEMP;
+    return Utils.clamp(Utils.isFiniteNumber(value) ? value : DEFAULT_ENV_TEMP, min, max);
+  }
+
+  function calculateHeatingRate(component, zoneInfo) {
+    if (!zoneInfo) return 0;
+    const base = Utils.isFiniteNumber(component && component.heatingRate) ? component.heatingRate : 2.2;
+    const intensity = Utils.isFiniteNumber(zoneInfo.intensity) ? zoneInfo.intensity : 0.5;
+    if (zoneInfo.zone === 'SUNLIGHT') return base * (0.75 + intensity * 0.65);
+    if (zoneInfo.zone === 'PENUMBRA') return base * 0.32 * (0.6 + intensity * 0.6);
+    return 0;
+  }
+
+  function calculateCoolingRate(component, zoneInfo) {
+    if (!zoneInfo || zoneInfo.zone !== 'UMBRA') return 0;
+    const base = Utils.isFiniteNumber(component && component.coolingRate) ? component.coolingRate : 1.35;
+    const envTemp = Utils.isFiniteNumber(component && component.environmentalTemperature)
+      ? component.environmentalTemperature
+      : DEFAULT_ENV_TEMP;
+    const diff = component.currentTemperature - envTemp;
+    if (diff <= 0) return 0;
+    // Smooth exponential-style cooling proportional to excess heat
+    return Math.min(base * 1.4, base * (0.35 + diff / 45));
+  }
+
+  function getTemperatureState(component, deltaTemp) {
+    if (!component) return 'COLD';
+    const tol = Utils.isFiniteNumber(component.tempTolerance) ? component.tempTolerance : 6;
+    const diff = component.currentTemperature - component.targetTemperature;
+    if (Math.abs(diff) <= tol) return 'OPTIMAL';
+    if (diff > tol) return deltaTemp < -0.001 ? 'COOLING' : 'OVERHEATED';
+    return deltaTemp > 0.001 ? 'HEATING' : 'COLD';
+  }
 
   /**
    * Mathematical model (simplified differential thermal expansion):
@@ -73,6 +110,10 @@
       sensitivity,
       tempTolerance: Utils.isFiniteNumber(opts.tempTolerance) ? opts.tempTolerance : 6,
       alignmentTolerance: Utils.isFiniteNumber(opts.alignmentTolerance) ? opts.alignmentTolerance : 4.5,
+      initialTemperature: currentTemperature,
+      environmentalTemperature: Utils.isFiniteNumber(opts.environmentalTemperature) ? opts.environmentalTemperature : DEFAULT_ENV_TEMP,
+      heatingRate: Utils.isFiniteNumber(opts.heatingRate) ? opts.heatingRate : 2.2,
+      coolingRate: Utils.isFiniteNumber(opts.coolingRate) ? opts.coolingRate : 1.35,
       currentTemperature,
       targetTemperature,
       currentAlignment: calculateThermalBending(currentTemperature, neutralTemperature, sensitivity),
@@ -81,6 +122,8 @@
       active: false,
       connected: false,
       misaligned: false,
+      thermalState: 'COLD', // COLD | HEATING | OPTIMAL | OVERHEATED | COOLING
+      lightZone: 'UMBRA',
       status: 'INACTIVE', // INACTIVE | MISALIGNED | ACTIVE | CONNECTED
       dependencies: Array.isArray(opts.dependencies) ? opts.dependencies.slice() : []
     };
@@ -140,21 +183,29 @@
   }
 
   /**
-   * Integrates Phase 7 dynamic lighting zone heating/cooling directly into
-   * the existing bimetallic thermal model (single source of truth).
+   * Authoritative Phase 8 delta-time temperature update integrated directly
+   * into the Phase 6 bimetallic thermal model.
    */
-  function applyEnvironmentalHeating(component, zoneInfo, deltaSeconds) {
+  function updateTemperature(component, zoneInfo, deltaSeconds) {
     if (!component || !zoneInfo || !Utils.isFiniteNumber(deltaSeconds)) return;
-    const rate = Utils.isFiniteNumber(zoneInfo.heatingRate) ? zoneInfo.heatingRate : 0;
-    if (rate === 0) return;
-    const next = Utils.clamp(
-      component.currentTemperature + rate * deltaSeconds,
+    const dt = Math.max(0, deltaSeconds);
+    const prevTemp = component.currentTemperature;
+    const heat = calculateHeatingRate(component, zoneInfo);
+    const cool = calculateCoolingRate(component, zoneInfo);
+    const netDelta = (heat - cool) * dt;
+
+    component.currentTemperature = clampTemperature(
+      prevTemp + netDelta,
       component.minTemperature,
       component.maxTemperature
     );
-    component.currentTemperature = next;
     component.lightZone = zoneInfo.zone;
+    component.thermalState = getTemperatureState(component, component.currentTemperature - prevTemp);
     refreshComponentState(component);
+  }
+
+  function applyEnvironmentalHeating(component, zoneInfo, deltaSeconds) {
+    return updateTemperature(component, zoneInfo, deltaSeconds);
   }
 
   function updateBimetallicComponent(component, deltaSeconds) {
@@ -387,6 +438,11 @@
     checkComponentAlignment,
     setComponentTemperature,
     adjustComponentTemperature,
+    updateTemperature,
+    calculateHeatingRate,
+    calculateCoolingRate,
+    getTemperatureState,
+    clampTemperature,
     applyEnvironmentalHeating,
     updateBimetallicComponent,
     connectComponents,

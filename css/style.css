@@ -1319,6 +1319,54 @@ kbd {
   color: #D9825B;
 }
 
+.comp-badge.is-heating,
+.comp-badge.is-sunlight {
+  color: #F5C76A;
+}
+
+.comp-badge.is-cooling,
+.comp-badge.is-cold {
+  color: #8BA8E8;
+}
+
+.comp-badge.is-penumbra {
+  color: #C7A4E0;
+}
+
+.comp-gauge {
+  margin-bottom: 0.75rem;
+}
+
+.comp-gauge-track {
+  position: relative;
+  height: 10px;
+  border-radius: var(--radius-pill);
+  background: rgba(11, 16, 32, 0.9);
+  border: 1px solid var(--border-subtle);
+  overflow: hidden;
+}
+
+.comp-gauge-fill {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 42%;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(90deg, #4B5E9E 0%, #8E5EC4 48%, #F5C76A 100%);
+  transition: width 140ms linear;
+}
+
+.comp-gauge-target {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 72%;
+  width: 2px;
+  background: var(--color-soft-white);
+  box-shadow: 0 0 6px rgba(245, 245, 247, 0.9);
+}
+
 .comp-slider-row {
   display: flex;
   align-items: center;

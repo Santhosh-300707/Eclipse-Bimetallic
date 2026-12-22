@@ -136,6 +136,11 @@
     dom.compName = Utils.getElement('comp-name');
     dom.compTempValue = Utils.getElement('comp-temp-value');
     dom.compTargetValue = Utils.getElement('comp-target-value');
+    dom.compThermalState = Utils.getElement('comp-thermal-state');
+    dom.compLightZone = Utils.getElement('comp-light-zone');
+    dom.compGaugeText = Utils.getElement('comp-gauge-text');
+    dom.compGaugeFill = Utils.getElement('comp-gauge-fill');
+    dom.compGaugeTarget = Utils.getElement('comp-gauge-target');
     dom.compStatusBadge = Utils.getElement('comp-status-badge');
     dom.compConnBadge = Utils.getElement('comp-conn-badge');
     dom.compTempSlider = Utils.getElement('comp-temp-slider');
@@ -468,6 +473,36 @@
     if (dom.compTempValue) dom.compTempValue.textContent = Math.round(comp.currentTemperature) + '°C';
     if (dom.compTargetValue) dom.compTargetValue.textContent = Math.round(comp.targetTemperature) + '°C';
     if (dom.compTempSlider) dom.compTempSlider.value = String(Math.round(comp.currentTemperature));
+
+    if (dom.compThermalState) {
+      dom.compThermalState.textContent = comp.thermalState || 'COLD';
+      dom.compThermalState.className = 'comp-badge';
+      if (comp.thermalState === 'OPTIMAL') dom.compThermalState.classList.add('is-active');
+      else if (comp.thermalState === 'HEATING') dom.compThermalState.classList.add('is-heating');
+      else if (comp.thermalState === 'OVERHEATED') dom.compThermalState.classList.add('is-misaligned');
+      else if (comp.thermalState === 'COOLING') dom.compThermalState.classList.add('is-cooling');
+      else dom.compThermalState.classList.add('is-cold');
+    }
+    if (dom.compLightZone) {
+      dom.compLightZone.textContent = comp.lightZone || 'UMBRA';
+      dom.compLightZone.className = 'comp-badge';
+      if (comp.lightZone === 'SUNLIGHT') dom.compLightZone.classList.add('is-sunlight');
+      else if (comp.lightZone === 'PENUMBRA') dom.compLightZone.classList.add('is-penumbra');
+      else dom.compLightZone.classList.add('is-cold');
+    }
+    if (dom.compGaugeText) {
+      dom.compGaugeText.textContent = comp.currentTemperature.toFixed(1) + '°C';
+    }
+    if (dom.compGaugeFill) {
+      const span = Math.max(1, comp.maxTemperature - comp.minTemperature);
+      const pct = Utils.clamp(((comp.currentTemperature - comp.minTemperature) / span) * 100, 0, 100);
+      dom.compGaugeFill.style.width = pct.toFixed(1) + '%';
+    }
+    if (dom.compGaugeTarget) {
+      const span = Math.max(1, comp.maxTemperature - comp.minTemperature);
+      const tPct = Utils.clamp(((comp.targetTemperature - comp.minTemperature) / span) * 100, 0, 100);
+      dom.compGaugeTarget.style.left = tPct.toFixed(1) + '%';
+    }
 
     if (dom.compStatusBadge) {
       dom.compStatusBadge.textContent = comp.status;
@@ -857,11 +892,14 @@
               const comp = net.components[i];
               if (Lighting) {
                 const zoneInfo = Lighting.getLightingZone(comp.x, comp.y);
-                BimetallicNetwork.applyEnvironmentalHeating(comp, zoneInfo, deltaSeconds);
+                BimetallicNetwork.updateTemperature(comp, zoneInfo, deltaSeconds);
               }
               BimetallicNetwork.updateBimetallicComponent(comp, deltaSeconds);
             }
             net.validation = BimetallicNetwork.validateNetwork(net.components, net.connections);
+            if (selectedComponentId) {
+              syncComponentPanel();
+            }
           }
         }
       }

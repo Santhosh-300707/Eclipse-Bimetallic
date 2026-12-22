@@ -375,12 +375,31 @@
                 <span id="comp-target-value" class="comp-value comp-gold">72°C</span>
               </div>
               <div class="comp-stat">
+                <span class="comp-label">Thermal State</span>
+                <span id="comp-thermal-state" class="comp-badge">COLD</span>
+              </div>
+              <div class="comp-stat">
+                <span class="comp-label">Light Zone</span>
+                <span id="comp-light-zone" class="comp-badge">UMBRA</span>
+              </div>
+              <div class="comp-stat">
                 <span class="comp-label">Status</span>
                 <span id="comp-status-badge" class="comp-badge">INACTIVE</span>
               </div>
               <div class="comp-stat">
                 <span class="comp-label">Connection</span>
                 <span id="comp-conn-badge" class="comp-badge">DISCONNECTED</span>
+              </div>
+            </div>
+
+            <div class="comp-gauge">
+              <div class="comp-align-labels">
+                <span class="comp-label">Thermal Gauge (0°C – 100°C)</span>
+                <span id="comp-gauge-text" class="comp-mono">42°C</span>
+              </div>
+              <div class="comp-gauge-track">
+                <div id="comp-gauge-fill" class="comp-gauge-fill"></div>
+                <div id="comp-gauge-target" class="comp-gauge-target"></div>
               </div>
             </div>
 
@@ -419,7 +438,7 @@
 
       <!-- Bottom Telemetry / Version Footer -->
       <footer class="bottom-bar" role="contentinfo">
-        <span class="footer-note">v0.7.0 &middot; Phase 07 Build</span>
+        <span class="footer-note">v0.8.0 &middot; Phase 08 Build</span>
         <span id="viewport-readout" class="footer-note footer-mono">Canvas -- &times; --</span>
       </footer>
     </div>

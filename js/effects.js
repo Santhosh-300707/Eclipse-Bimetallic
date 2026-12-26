@@ -11,9 +11,7 @@
   const LEVEL_VFX_PROFILES = Utils.deepFreeze({
     1: { color: 'rgba(245, 199, 106, ', speed: 14, size: 2.0, alpha: 0.42 }, // Soft golden dust
     2: { color: 'rgba(176, 152, 232, ', speed: 18, size: 2.2, alpha: 0.38 }, // Cool purple shadow motes
-    3: { color: 'rgba(249, 212, 128, ', speed: 22, size: 2.4, alpha: 0.50 }, // Warm solar energy
-    4: { color: 'rgba(235, 199, 120, ', speed: 26, size: 2.1, alpha: 0.48 }, // Tech relay motes
-    5: { color: 'rgba(255, 224, 150, ', speed: 28, size: 2.8, alpha: 0.58 }  // Cinematic convergence
+    3: { color: 'rgba(249, 212, 128, ', speed: 22, size: 2.4, alpha: 0.50 }  // Warm solar energy
   });
 
   const QUALITY_COUNTS = Object.freeze({

@@ -15,9 +15,7 @@
   const LEVEL_DIFFICULTY_PROFILES = Utils.deepFreeze({
     1: { level: 1, label: 'Easy · Basic Calibration', tempTolerance: 9, alignmentTolerance: 6.5, sensitivity: 0.45, requiredNodes: 2 },
     2: { level: 2, label: 'Easy-Med · Dual Alignment', tempTolerance: 7.5, alignmentTolerance: 5.5, sensitivity: 0.55, requiredNodes: 2 },
-    3: { level: 3, label: 'Medium · Thermal Shift', tempTolerance: 6.5, alignmentTolerance: 4.8, sensitivity: 0.68, requiredNodes: 3 },
-    4: { level: 4, label: 'Med-Hard · Interconnected Relay', tempTolerance: 5.5, alignmentTolerance: 4.0, sensitivity: 0.78, requiredNodes: 3 },
-    5: { level: 5, label: 'Hard · Grand Convergence', tempTolerance: 4.5, alignmentTolerance: 3.5, sensitivity: 0.85, requiredNodes: 3 }
+    3: { level: 3, label: 'Medium · Thermal Shift', tempTolerance: 6.5, alignmentTolerance: 4.8, sensitivity: 0.68, requiredNodes: 3 }
   });
 
   const DEFAULT_MIN_TEMP = 0;

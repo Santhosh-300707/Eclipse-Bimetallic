@@ -587,10 +587,10 @@ kbd {
   background: rgba(33, 22, 56, 0.75);
 }
 
-/* Level Select Grid (5 Cards) */
+/* Level Select Grid (3 Cards) */
 .levels-grid {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--space-3);
 }
 

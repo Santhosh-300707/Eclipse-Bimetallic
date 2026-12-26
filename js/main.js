@@ -1603,7 +1603,7 @@
     const secs = totalSec % 60;
 
     if (dom.recPlaytime) dom.recPlaytime.textContent = mins + 'm ' + secs + 's';
-    if (dom.recLevels) dom.recLevels.textContent = (data.completedLevels ? data.completedLevels.length : 0) + ' / 5';
+    if (dom.recLevels) dom.recLevels.textContent = (data.completedLevels ? data.completedLevels.length : 0) + ' / ' + Config.TOTAL_LEVELS;
     if (dom.recObjectives) dom.recObjectives.textContent = String(st.objectivesCompleted || 0);
     if (dom.recLatches) dom.recLatches.textContent = String(st.latchesActivated || 0);
     if (dom.recPuzzles) dom.recPuzzles.textContent = String(st.puzzlesCompleted || 0);
@@ -1637,7 +1637,7 @@
         : 'Last Saved: Never';
     }
     if (dom.saveCompletionPct) {
-      const pct = Math.round(((data.completedLevels ? data.completedLevels.length : 0) / 5) * 100);
+      const pct = Math.round(((data.completedLevels ? data.completedLevels.length : 0) / Config.TOTAL_LEVELS) * 100);
       dom.saveCompletionPct.textContent = 'Overall Completion: ' + pct + '%';
     }
   }

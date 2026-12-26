@@ -29,20 +29,6 @@
         { id: 'l3-align', title: 'Align Bimetallic Relays', desc: 'Achieve target alignment on all relays.', type: 'alignment' },
         { id: 'l3-latch', title: 'Activate All Latches', desc: 'Activate all circuit latches in the chamber.', type: 'activate_all' }
       ]
-    },
-    4: {
-      title: 'The Complex Network',
-      objectives: [
-        { id: 'l4-net', title: 'Synchronize Network', desc: 'Connect all bimetallic relays simultaneously.', type: 'network' },
-        { id: 'l4-latch', title: 'Lock All Circuit Latches', desc: 'Activate all circuit latches.', type: 'activate_all' }
-      ]
-    },
-    5: {
-      title: 'Final Observatory',
-      objectives: [
-        { id: 'l5-net', title: 'Grand Convergence', desc: 'Synchronize the entire observatory network.', type: 'network' },
-        { id: 'l5-all', title: 'Activate Final Observatory', desc: 'Activate every circuit latch to complete the game.', type: 'activate_all' }
-      ]
     }
   });
 

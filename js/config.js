@@ -13,7 +13,7 @@
     SUBTITLE: 'BIMETALLIC NETWORK',
     VERSION: '1.0.0',
     PHASE: 20,
-    TOTAL_LEVELS: 5,
+    TOTAL_LEVELS: 3,
 
     CANVAS: {
       elementId: 'game-canvas',

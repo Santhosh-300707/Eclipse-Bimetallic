@@ -67,15 +67,25 @@
   function validateSaveData(data) {
     if (!data || typeof data !== 'object') return false;
     if (data.version !== SAVE_VERSION) return false;
-    if (!Utils.isFiniteNumber(data.currentLevel) || data.currentLevel < 1 || data.currentLevel > Config.TOTAL_LEVELS) {
+    if (!Utils.isFiniteNumber(data.currentLevel) || data.currentLevel < 1) {
       return false;
     }
-    if (!Utils.isFiniteNumber(data.unlockedLevels) || data.unlockedLevels < 1 || data.unlockedLevels > Config.TOTAL_LEVELS) {
+    if (!Utils.isFiniteNumber(data.unlockedLevels) || data.unlockedLevels < 1) {
       return false;
     }
     if (!Array.isArray(data.completedLevels)) return false;
     if (!data.stats || typeof data.stats !== 'object') return false;
     return true;
+  }
+
+  function sanitizeSaveData(data) {
+    if (!data || typeof data !== 'object') return null;
+    data.currentLevel = Utils.clamp(Math.round(data.currentLevel), 1, Config.TOTAL_LEVELS);
+    data.unlockedLevels = Utils.clamp(Math.round(data.unlockedLevels), 1, Config.TOTAL_LEVELS);
+    data.completedLevels = data.completedLevels.filter(function (n) {
+      return Number.isInteger(n) && n >= 1 && n <= Config.TOTAL_LEVELS;
+    });
+    return data;
   }
 
   function loadGame() {
@@ -84,7 +94,7 @@
       if (!raw) return null;
       const parsed = JSON.parse(raw);
       if (!validateSaveData(parsed)) return null;
-      return parsed;
+      return sanitizeSaveData(parsed);
     } catch (_err) {
       return null;
     }
@@ -172,7 +182,7 @@
     tryUnlock('FIRST_CONNECTION', stats.latchesActivated >= 1);
     tryUnlock('LIGHT_SEEKER', completed.indexOf(2) !== -1 || stats.puzzlesCompleted >= 2);
     tryUnlock('THERMAL_EXPERT', completed.indexOf(1) !== -1 || completed.indexOf(3) !== -1);
-    tryUnlock('NETWORK_ENGINEER', completed.indexOf(4) !== -1);
+    tryUnlock('NETWORK_ENGINEER', completed.indexOf(3) !== -1);
     tryUnlock('PUZZLE_MASTER', completed.length >= 1);
     tryUnlock('FIVE_STEPS_FORWARD', completed.length >= Config.TOTAL_LEVELS);
     tryUnlock('PERFECT_OBSERVATORY', completed.length >= Config.TOTAL_LEVELS && stats.failedAttempts === 0);

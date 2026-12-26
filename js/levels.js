@@ -15,9 +15,7 @@
   };
 
   /**
-   * Authoritative registry for exactly 5 playable levels.
-   * Phase 2 defines the exact level identities and unlock defaults;
-   * playable geometry, entities, and objectives arrive in Phase 3+.
+   * Authoritative registry for exactly 3 playable levels.
    */
   const LEVEL_BLUEPRINTS = Utils.deepFreeze([
     {
@@ -58,34 +56,6 @@
       defaultUnlocked: false,
       bounds: defaultBounds,
       spawn: { x: 180, y: 360 },
-      entities: [],
-      mechanisms: [],
-      objectives: []
-    },
-    {
-      number: 4,
-      id: 'level-04',
-      code: 'LEVEL 04',
-      title: 'THE COMPLEX NETWORK',
-      summary: 'Synchronize interconnected conduits spanning opposing shadow and sunlight zones.',
-      status: 'locked',
-      defaultUnlocked: false,
-      bounds: defaultBounds,
-      spawn: { x: 200, y: 240 },
-      entities: [],
-      mechanisms: [],
-      objectives: []
-    },
-    {
-      number: 5,
-      id: 'level-05',
-      code: 'LEVEL 05',
-      title: 'FINAL OBSERVATORY',
-      summary: 'Complete the grand zenith alignment inside the inner dome of the bimetallic network.',
-      status: 'locked',
-      defaultUnlocked: false,
-      bounds: defaultBounds,
-      spawn: { x: 640, y: 580 },
       entities: [],
       mechanisms: [],
       objectives: []

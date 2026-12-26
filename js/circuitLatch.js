@@ -18,9 +18,7 @@
   const LEVEL_LATCH_PRESETS = Utils.deepFreeze({
     1: { requiredLightZone: 'ANY', requireNetworkComplete: false },
     2: { requiredLightZone: 'PENUMBRA', requireNetworkComplete: false },
-    3: { requiredLightZone: 'SUNLIGHT', requireNetworkComplete: false },
-    4: { requiredLightZone: 'ANY', requireNetworkComplete: true },
-    5: { requiredLightZone: 'SUNLIGHT', requireNetworkComplete: true }
+    3: { requiredLightZone: 'SUNLIGHT', requireNetworkComplete: false }
   });
 
   function createCircuitLatch(component, levelNumber) {

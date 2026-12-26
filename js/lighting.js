@@ -18,9 +18,7 @@
   const LEVEL_LIGHT_CONFIGS = Utils.deepFreeze({
     1: { cycleDuration: 26, speed: 1.0, sunRadius: 115, penumbraWidth: 110, intensity: 1.0, umbraDepth: 0.52 },
     2: { cycleDuration: 22, speed: 1.1, sunRadius: 85, penumbraWidth: 95, intensity: 0.72, umbraDepth: 0.68 },
-    3: { cycleDuration: 18, speed: 1.3, sunRadius: 135, penumbraWidth: 120, intensity: 1.18, umbraDepth: 0.42 },
-    4: { cycleDuration: 16, speed: 1.4, sunRadius: 105, penumbraWidth: 100, intensity: 0.96, umbraDepth: 0.58 },
-    5: { cycleDuration: 14, speed: 1.5, sunRadius: 150, penumbraWidth: 125, intensity: 1.24, umbraDepth: 0.48 }
+    3: { cycleDuration: 18, speed: 1.3, sunRadius: 135, penumbraWidth: 120, intensity: 1.18, umbraDepth: 0.42 }
   });
 
   const state = {

@@ -8,8 +8,6 @@
     'level-1': [130.81, 196.0, 261.63], // C3 - G3 - C4 The Awakening
     'level-2': [98.0, 146.83, 174.61],  // G2 - D3 - F3 Shadow Chamber
     'level-3': [146.83, 220.0, 293.66], // D3 - A3 - D4 Solar Shift
-    'level-4': [123.47, 185.0, 246.94], // B2 - F#3 - B3 Complex Network
-    'level-5': [110.0, 164.81, 246.94, 329.63], // Rich cinematic chord
     complete: [174.61, 220.0, 261.63, 349.23]
   });
 

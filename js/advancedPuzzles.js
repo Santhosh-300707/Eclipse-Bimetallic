@@ -88,68 +88,6 @@
           strongHint: 'Use the component sliders to align each latch inside its golden target bar.'
         }
       ]
-    },
-    4: {
-      id: 'puzzle-04',
-      name: 'Circuit Synchronization',
-      type: 'CIRCUIT_SYNC',
-      difficulty: 'Advanced',
-      description: 'Close the circuit switches, synchronize the network, and lock all latches.',
-      maxHints: 2,
-      stages: [
-        {
-          id: 'p4-s1',
-          name: 'Close Conduit Switches',
-          condition: 'all_switches_on',
-          hint: 'Enable all Circuit Control Switches on the walkway.',
-          strongHint: 'Interact with both West and East Circuit Switches to turn them ON.'
-        },
-        {
-          id: 'p4-s2',
-          name: 'Network Synchronization',
-          condition: 'network_complete',
-          hint: 'Ensure all bimetallic relays are active and connected.',
-          strongHint: 'Align every relay so glowing golden conduits link the entire network.'
-        },
-        {
-          id: 'p4-s3',
-          name: 'Lock All Latches',
-          condition: 'all_latches_activated',
-          hint: 'Activate every circuit latch in the observatory.',
-          strongHint: 'Click ACTIVATE LATCH on each READY latch until all are ACTIVATED.'
-        }
-      ]
-    },
-    5: {
-      id: 'puzzle-05',
-      name: 'Grand Convergence',
-      type: 'INTEGRATED_NETWORK',
-      difficulty: 'Master',
-      description: 'Combine reflection, switches, thermal balance, and full circuit activation.',
-      maxHints: 2,
-      stages: [
-        {
-          id: 'p5-s1',
-          name: 'Optical Alignment',
-          condition: 'mirror_aligned',
-          hint: 'Align the Primary Reflector Mirror with the Observatory Receiver.',
-          strongHint: 'Rotate the Primary Reflector Mirror until its state reads CONFIGURED.'
-        },
-        {
-          id: 'p5-s2',
-          name: 'Synchronize Observatory',
-          condition: 'network_complete',
-          hint: 'Align all bimetallic relays to complete the grand network.',
-          strongHint: 'Match each relay temperature to its target to illuminate every conduit.'
-        },
-        {
-          id: 'p5-s3',
-          name: 'Final Observatory Lock',
-          condition: 'all_latches_activated',
-          hint: 'Activate every circuit latch to complete the game.',
-          strongHint: 'Activate all READY latches inside their component control panels.'
-        }
-      ]
     }
   });
 

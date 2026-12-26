@@ -1128,7 +1128,7 @@
 
     if (dom.btnLevelSelect) {
       dom.btnLevelSelect.addEventListener('click', function () {
-        GameState.setMode(modes.LEVEL_SELECT);
+        GameState.setMode(modes.LEVEL_SELECT, modes.MAIN_MENU);
       });
     }
 
@@ -1146,7 +1146,7 @@
 
     if (dom.btnCredits) {
       dom.btnCredits.addEventListener('click', function () {
-        GameState.setMode(modes.CREDITS);
+        GameState.setMode(modes.CREDITS, modes.MAIN_MENU);
       });
     }
 
@@ -1162,7 +1162,8 @@
     closeButtons.forEach(function (button) {
       button.addEventListener('click', function () {
         const snap = GameState.getSnapshot();
-        GameState.setMode(snap.returnMode || modes.MAIN_MENU);
+        const target = snap.returnMode || modes.MAIN_MENU;
+        GameState.setMode(target, modes.MAIN_MENU);
       });
     });
 
@@ -1282,13 +1283,22 @@
       dom.btnNextLevel.addEventListener('click', function () {
         setPanelVisible(dom.completeModal, false);
         const cur = GameState.getSnapshot().selectedLevel;
+        const nextLevel = cur + 1;
         if (cur < Levels.getLevelCount()) {
-          GameState.selectLevel(cur + 1);
+          GameState.setPaused(false);
+          GameState.selectLevel(nextLevel);
           activeNetwork = null;
-          ensureNetworkForLevel(cur + 1);
+          ensureNetworkForLevel(nextLevel);
+          syncComponentPanel();
+          syncObjectPanel();
+          syncPuzzlePanel();
           syncObjectivesPanel();
+          if (AudioMgr) AudioMgr.playBackgroundMusic('level-' + nextLevel);
+          renderCurrentFrame();
         } else {
-          GameState.setMode(modes.MAIN_MENU);
+          GameState.setPaused(false);
+          GameState.setMode(modes.MAIN_MENU, modes.MAIN_MENU);
+          if (AudioMgr) AudioMgr.playBackgroundMusic('menu');
         }
       });
     }

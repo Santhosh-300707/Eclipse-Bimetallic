@@ -127,7 +127,7 @@ function bootstrap() {
     const move = input.getMoveVector();
     updatePlayer(state.player, move, dt, {
       running: input.isRunning(),
-      interactPressed: input.isInteracting(),
+      interactPressed: input.consumeInteract(),
     });
 
     state.zone = detectZone(state.player, state.eclipse);

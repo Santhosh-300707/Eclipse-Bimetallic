@@ -12,6 +12,7 @@ export class InputHandler {
     };
 
     this._actionCallbacks = new Map();
+    this._interactQueued = false;
 
     this._onKeyDown = this._onKeyDown.bind(this);
     this._onKeyUp = this._onKeyUp.bind(this);
@@ -81,6 +82,17 @@ export class InputHandler {
     return this.keys.has("KeyE") || this.keys.has("Space");
   }
 
+  /**
+   * Returns true once per fresh Space or E press (edge-triggered).
+   */
+  consumeInteract() {
+    if (this._interactQueued) {
+      this._interactQueued = false;
+      return true;
+    }
+    return false;
+  }
+
   _onKeyDown(event) {
     if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space"].includes(event.code)) {
       event.preventDefault();
@@ -88,6 +100,10 @@ export class InputHandler {
 
     const isFreshPress = !this.keys.has(event.code);
     this.keys.add(event.code);
+
+    if (isFreshPress && (event.code === "Space" || event.code === "KeyE")) {
+      this._interactQueued = true;
+    }
 
     if (isFreshPress && this._actionCallbacks.has(event.code)) {
       this._actionCallbacks.get(event.code)();

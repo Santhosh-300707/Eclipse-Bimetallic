@@ -379,9 +379,15 @@ body {
   transition: border-color 0.2s ease, transform 0.16s ease, background 0.2s ease;
 }
 
-.level-card:hover {
+.level-card:hover:not(:disabled) {
   border-color: var(--accent-gold);
   transform: translateY(-2px);
+}
+
+.level-card:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+  filter: grayscale(0.5);
 }
 
 .level-card.selected {

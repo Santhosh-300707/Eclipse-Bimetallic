@@ -67,6 +67,7 @@ export class MenuController {
 
     this.levelCards.forEach((card) => {
       card.addEventListener("click", () => {
+        if (card.disabled) return;
         const level = Number(card.dataset.level) || 1;
         this.selectedLevel = level;
         this.levelCards.forEach((c) => c.classList.toggle("selected", c === card));
@@ -127,9 +128,19 @@ export class MenuController {
     }
   }
 
-  saveProgress({ level, score }) {
+  saveProgress({ level, score, unlockedLevel }) {
     try {
-      const payload = { level, score: Math.floor(score), updatedAt: Date.now() };
+      const existing = this.loadSave() || {};
+      const nextUnlocked = Math.max(
+        1,
+        Math.min(5, unlockedLevel || existing.unlockedLevel || level || 1)
+      );
+      const payload = {
+        level,
+        score: Math.floor(score),
+        unlockedLevel: nextUnlocked,
+        updatedAt: Date.now(),
+      };
       localStorage.setItem(SAVE_KEY, JSON.stringify(payload));
       this.refreshSaveState();
     } catch {
@@ -147,6 +158,13 @@ export class MenuController {
 
   refreshSaveState() {
     const save = this.loadSave();
+    const unlocked = save && Number.isFinite(save.unlockedLevel) ? save.unlockedLevel : 1;
+
+    this.levelCards.forEach((card) => {
+      const lvl = Number(card.dataset.level) || 1;
+      card.disabled = lvl > unlocked;
+    });
+
     if (save && Number.isFinite(save.level)) {
       this.btnContinue.disabled = false;
       this.continueMeta.textContent = `LVL ${save.level} • ${Math.floor(save.score || 0)}`;

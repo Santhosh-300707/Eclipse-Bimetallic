@@ -9,6 +9,7 @@ import { MenuController } from "./ui/menu.js";
 import { createBimetallicNetwork, updateBimetallicNetwork } from "./world/bimetallic.js";
 import { updatePlayerTemperature } from "./world/temperature.js";
 import { createCircuitLatch, updateCircuitLatch, LATCH_STATES } from "./world/latch.js";
+import { evaluateObjectives, TOTAL_LEVELS } from "./world/objectives.js";
 
 /**
  * Determines which eclipse zone the player currently occupies.
@@ -36,6 +37,13 @@ function bootstrap() {
   const hudLevel = document.getElementById("hud-level");
   const overlayMenu = document.getElementById("overlay-menu");
   const overlayPause = document.getElementById("overlay-pause");
+  const overlayComplete = document.getElementById("overlay-complete");
+  const completeEyebrow = document.getElementById("complete-eyebrow");
+  const completeTitle = document.getElementById("complete-title");
+  const completeScore = document.getElementById("complete-score");
+  const btnNextLevel = document.getElementById("btn-next-level");
+  const btnCompleteReplay = document.getElementById("btn-complete-replay");
+  const btnCompleteMenu = document.getElementById("btn-complete-menu");
   const btnPause = document.getElementById("btn-pause");
   const btnResume = document.getElementById("btn-resume");
   const btnRestart = document.getElementById("btn-restart");
@@ -51,9 +59,11 @@ function bootstrap() {
   function syncUI(mode) {
     const inMenu = mode === GAME_MODES.MENU;
     const isPaused = mode === GAME_MODES.PAUSED;
+    const isComplete = mode === "COMPLETE";
 
     overlayMenu.classList.toggle("visible", inMenu);
     overlayPause.classList.toggle("visible", isPaused);
+    overlayComplete.classList.toggle("visible", isComplete);
     hud.classList.toggle("hidden", inMenu);
     hud.setAttribute("aria-hidden", String(inMenu));
     hudLevel.textContent = `LVL ${state.level}`;
@@ -102,6 +112,12 @@ function bootstrap() {
   btnResume.addEventListener("click", () => setGameMode(state, GAME_MODES.PLAYING, syncUI));
   btnRestart.addEventListener("click", () => startLevel(state.level, 0));
   btnMainMenu.addEventListener("click", returnToMenu);
+  btnNextLevel.addEventListener("click", () => {
+    const next = Math.min(TOTAL_LEVELS, state.level + 1);
+    startLevel(next, 0);
+  });
+  btnCompleteReplay.addEventListener("click", () => startLevel(state.level, 0));
+  btnCompleteMenu.addEventListener("click", returnToMenu);
 
   // Wire keyboard actions
   input.onAction("Escape", () => {
@@ -140,10 +156,20 @@ function bootstrap() {
     updateBimetallicNetwork(state.network, state.player, state.eclipse, dt, interactPressed, state.time);
     updateCircuitLatch(state.latch, state.player, state.network, state.eclipse, dt, interactPressed, state.time);
 
+    state.objectives = evaluateObjectives(state.level, state.network, state.latch);
+
     if (state.latch && state.latch.state === LATCH_STATES.ACTIVATED && !state.latch._scored) {
       state.latch._scored = true;
       state.score += 250;
-      menu.saveProgress({ level: state.level, score: state.score });
+      const isFinalLevel = state.level >= TOTAL_LEVELS;
+      const nextUnlock = Math.min(TOTAL_LEVELS, state.level + 1);
+      menu.saveProgress({ level: state.level, score: state.score, unlockedLevel: nextUnlock });
+
+      completeEyebrow.textContent = isFinalLevel ? "ALL 5 LEVELS COMPLETE" : `LEVEL ${state.level} COMPLETE`;
+      completeTitle.textContent = isFinalLevel ? "TOTALITY ACHIEVED" : "LEVEL CLEAR";
+      completeScore.textContent = `Score: ${Math.floor(state.score)}`;
+      btnNextLevel.style.display = isFinalLevel ? "none" : "inline-flex";
+      setGameMode(state, "COMPLETE", syncUI);
     }
 
     state.zone = detectZone(state.player, state.eclipse);

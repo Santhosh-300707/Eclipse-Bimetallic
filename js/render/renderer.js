@@ -36,6 +36,7 @@ export class Renderer {
     this._drawWorldBounds(ctx, profile);
     this._drawPlayer(ctx, state.player, state.zone, profile);
     this._drawTemperatureGauge(ctx, state.player);
+    this._drawObjectives(ctx, state.objectives);
     this._drawDebugInfo(ctx, state, profile);
     this.rc.endWorld();
   }
@@ -121,6 +122,37 @@ export class Renderer {
     // Fill
     ctx.fillStyle = color;
     ctx.fillRect(x, y, barW * (temp / 100), barH);
+    ctx.restore();
+  }
+
+  _drawObjectives(ctx, objectives) {
+    if (!objectives || !Array.isArray(objectives.items)) return;
+
+    const x = 18;
+    const y = 78;
+    const panelW = 248;
+    const panelH = 28 + objectives.items.length * 22;
+
+    ctx.save();
+    ctx.fillStyle = "rgba(8, 12, 26, 0.78)";
+    ctx.strokeStyle = objectives.allComplete ? "#72f5b4" : "rgba(245, 193, 86, 0.28)";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.roundRect(x, y, panelW, panelH, 10);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = "#f5c156";
+    ctx.font = 'bold 10px "Segoe UI", system-ui, sans-serif';
+    ctx.fillText(`OBJECTIVES  (${objectives.completedCount}/${objectives.totalCount})`, x + 12, y + 18);
+
+    objectives.items.forEach((item, idx) => {
+      const rowY = y + 38 + idx * 22;
+      ctx.fillStyle = item.done ? "#72f5b4" : "#cbd5f5";
+      ctx.font = '11px "Segoe UI", system-ui, sans-serif';
+      ctx.fillText(`${item.done ? "✓" : "○"}  ${item.label}`, x + 12, rowY);
+    });
+
     ctx.restore();
   }
 

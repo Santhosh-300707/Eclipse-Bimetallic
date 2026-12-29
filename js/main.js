@@ -9,7 +9,7 @@ import { MenuController } from "./ui/menu.js";
 import { createBimetallicNetwork, updateBimetallicNetwork } from "./world/bimetallic.js";
 import { updatePlayerTemperature } from "./world/temperature.js";
 import { createCircuitLatch, updateCircuitLatch, LATCH_STATES } from "./world/latch.js";
-import { evaluateObjectives, TOTAL_LEVELS, LEVEL_TITLES } from "./world/objectives.js";
+import { evaluateObjectives, TOTAL_LEVELS } from "./world/objectives.js";
 import { createPuzzleObjects, updatePuzzleObjects } from "./world/puzzleObjects.js";
 import { evaluateAdvancedPuzzle } from "./world/advancedPuzzles.js";
 import { AudioManager } from "./core/audio.js";
@@ -85,7 +85,7 @@ function bootstrap() {
     state.puzzleObjects = createPuzzleObjects(level);
     state.latch = createCircuitLatch(level);
     state.score = startingScore;
-    effects.triggerTransition(`LEVEL ${level}: ${LEVEL_TITLES[level] || ""}`);
+    effects.triggerTransition(`LEVEL ${level}`);
     hudScore.textContent = String(Math.floor(state.score));
     hudLevel.textContent = `LVL ${state.level}`;
     menu.saveProgress({ level: state.level, score: state.score });

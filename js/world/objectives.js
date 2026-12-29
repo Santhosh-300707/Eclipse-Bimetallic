@@ -3,11 +3,11 @@ import { LATCH_STATES } from "./latch.js";
 export const TOTAL_LEVELS = 5;
 
 export const LEVEL_TITLES = Object.freeze({
-  1: "FIRST LIGHT",
-  2: "TWIN SHADOW",
-  3: "SOLAR DRIFT",
-  4: "BIMETAL GATE",
-  5: "TOTALITY",
+  1: "THE AWAKENING",
+  2: "SHADOW CHAMBER",
+  3: "SOLAR SHIFT",
+  4: "THE COMPLEX NETWORK",
+  5: "FINAL OBSERVATORY",
 });
 
 /**

@@ -5,7 +5,7 @@
 export const ENVIRONMENT_PROFILES = Object.freeze([
   Object.freeze({
     id: 1,
-    name: "FIRST LIGHT",
+    name: "THE AWAKENING",
     tag: "PENUMBRA",
     skyTop: "#060917",
     skyBottom: "#141d3b",
@@ -23,7 +23,7 @@ export const ENVIRONMENT_PROFILES = Object.freeze([
   }),
   Object.freeze({
     id: 2,
-    name: "TWIN SHADOW",
+    name: "SHADOW CHAMBER",
     tag: "UMBRA",
     skyTop: "#090616",
     skyBottom: "#1f1240",
@@ -41,7 +41,7 @@ export const ENVIRONMENT_PROFILES = Object.freeze([
   }),
   Object.freeze({
     id: 3,
-    name: "SOLAR DRIFT",
+    name: "SOLAR SHIFT",
     tag: "CORONA",
     skyTop: "#090710",
     skyBottom: "#2a1624",
@@ -59,7 +59,7 @@ export const ENVIRONMENT_PROFILES = Object.freeze([
   }),
   Object.freeze({
     id: 4,
-    name: "BIMETAL GATE",
+    name: "THE COMPLEX NETWORK",
     tag: "ECLIPSE",
     skyTop: "#050b12",
     skyBottom: "#0f2936",
@@ -77,7 +77,7 @@ export const ENVIRONMENT_PROFILES = Object.freeze([
   }),
   Object.freeze({
     id: 5,
-    name: "TOTALITY",
+    name: "FINAL OBSERVATORY",
     tag: "APEX",
     skyTop: "#04040d",
     skyBottom: "#1b0d2b",

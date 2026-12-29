@@ -37,6 +37,8 @@ export class MenuController {
     this.settingSfx = document.getElementById("setting-sfx");
     this.settingMusic = document.getElementById("setting-music");
     this.settingDebug = document.getElementById("setting-debug");
+    this.settingMute = document.getElementById("setting-mute");
+    this.settingVolume = document.getElementById("setting-volume");
 
     this.settings = this.loadSettings();
     this._bindEvents();
@@ -83,6 +85,8 @@ export class MenuController {
         sfx: Boolean(this.settingSfx.checked),
         music: Boolean(this.settingMusic.checked),
         showDebug: Boolean(this.settingDebug.checked),
+        muted: this.settingMute ? Boolean(this.settingMute.checked) : false,
+        volume: this.settingVolume ? Number(this.settingVolume.value) / 100 : 0.7,
       };
       this.saveSettings(this.settings);
       if (typeof this.onSettingsChange === "function") {
@@ -93,6 +97,8 @@ export class MenuController {
     this.settingSfx.addEventListener("change", handleSettingInput);
     this.settingMusic.addEventListener("change", handleSettingInput);
     this.settingDebug.addEventListener("change", handleSettingInput);
+    if (this.settingMute) this.settingMute.addEventListener("change", handleSettingInput);
+    if (this.settingVolume) this.settingVolume.addEventListener("input", handleSettingInput);
 
     this.btnClearSave.addEventListener("click", () => {
       this.clearSave();
@@ -175,7 +181,7 @@ export class MenuController {
   }
 
   loadSettings() {
-    const defaults = { sfx: true, music: true, showDebug: true };
+    const defaults = { sfx: true, music: true, showDebug: true, muted: false, volume: 0.7 };
     try {
       const raw = localStorage.getItem(SETTINGS_KEY);
       return raw ? { ...defaults, ...JSON.parse(raw) } : defaults;
@@ -196,5 +202,7 @@ export class MenuController {
     this.settingSfx.checked = this.settings.sfx;
     this.settingMusic.checked = this.settings.music;
     this.settingDebug.checked = this.settings.showDebug;
+    if (this.settingMute) this.settingMute.checked = Boolean(this.settings.muted);
+    if (this.settingVolume) this.settingVolume.value = String(Math.round((this.settings.volume ?? 0.7) * 100));
   }
 }

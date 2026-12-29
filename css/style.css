@@ -509,6 +509,16 @@ body {
   margin-top: 8px;
 }
 
+.setting-slider-row {
+  gap: 14px;
+}
+
+.volume-slider {
+  width: 120px;
+  accent-color: var(--accent-gold);
+  cursor: pointer;
+}
+
 /* Credits */
 .credits-block {
   padding: 14px 8px;

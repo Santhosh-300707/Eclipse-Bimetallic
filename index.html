@@ -163,6 +163,15 @@
             <input id="setting-debug" type="checkbox" checked />
             <span class="toggle-track"><span class="toggle-thumb"></span></span>
           </label>
+          <label class="setting-row">
+            <span class="setting-label">Mute All Audio</span>
+            <input id="setting-mute" type="checkbox" />
+            <span class="toggle-track"><span class="toggle-thumb"></span></span>
+          </label>
+          <div class="setting-row setting-slider-row">
+            <span class="setting-label">Master Volume</span>
+            <input id="setting-volume" class="volume-slider" type="range" min="0" max="100" value="70" />
+          </div>
         </div>
         <div class="actions settings-actions">
           <button id="btn-clear-save" class="btn btn-secondary" type="button">RESET SAVE DATA</button>

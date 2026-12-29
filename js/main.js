@@ -12,6 +12,7 @@ import { createCircuitLatch, updateCircuitLatch, LATCH_STATES } from "./world/la
 import { evaluateObjectives, TOTAL_LEVELS } from "./world/objectives.js";
 import { createPuzzleObjects, updatePuzzleObjects } from "./world/puzzleObjects.js";
 import { evaluateAdvancedPuzzle } from "./world/advancedPuzzles.js";
+import { AudioManager } from "./core/audio.js";
 
 /**
  * Determines which eclipse zone the player currently occupies.
@@ -57,6 +58,7 @@ function bootstrap() {
   const responsiveCanvas = new ResponsiveCanvas(canvasEl);
   const renderer = new Renderer(responsiveCanvas);
   const input = new InputHandler(canvasEl);
+  const audio = new AudioManager();
 
   function syncUI(mode) {
     const inMenu = mode === GAME_MODES.MENU;
@@ -105,10 +107,12 @@ function bootstrap() {
     onLaunchLevel: (level) => startLevel(level, 0),
     onSettingsChange: (settings) => {
       state.debug.showInfo = settings.showDebug;
+      audio.applySettings(settings);
     },
   });
 
   state.debug.showInfo = menu.settings.showDebug;
+  audio.applySettings(menu.settings);
 
   // Wire pause overlay buttons
   btnPause.addEventListener("click", togglePause);
@@ -150,6 +154,7 @@ function bootstrap() {
 
     const move = input.getMoveVector();
     const interactPressed = input.consumeInteract();
+    if (interactPressed) audio.playInteract();
     updatePlayer(state.player, move, dt, {
       running: input.isRunning(),
       interactPressed,
@@ -172,6 +177,7 @@ function bootstrap() {
     if (state.latch && state.latch.state === LATCH_STATES.ACTIVATED && !state.latch._scored) {
       state.latch._scored = true;
       state.score += 250;
+      audio.playLevelComplete();
       const isFinalLevel = state.level >= TOTAL_LEVELS;
       const nextUnlock = Math.min(TOTAL_LEVELS, state.level + 1);
       menu.saveProgress({ level: state.level, score: state.score, unlockedLevel: nextUnlock });

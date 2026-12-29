@@ -13,6 +13,7 @@ import { evaluateObjectives, TOTAL_LEVELS } from "./world/objectives.js";
 import { createPuzzleObjects, updatePuzzleObjects } from "./world/puzzleObjects.js";
 import { evaluateAdvancedPuzzle } from "./world/advancedPuzzles.js";
 import { AudioManager } from "./core/audio.js";
+import { EffectsManager } from "./render/effects.js";
 
 /**
  * Determines which eclipse zone the player currently occupies.
@@ -59,6 +60,8 @@ function bootstrap() {
   const renderer = new Renderer(responsiveCanvas);
   const input = new InputHandler(canvasEl);
   const audio = new AudioManager();
+  const effects = new EffectsManager(90);
+  state.effects = effects;
 
   function syncUI(mode) {
     const inMenu = mode === GAME_MODES.MENU;
@@ -80,6 +83,7 @@ function bootstrap() {
     state.puzzleObjects = createPuzzleObjects(level);
     state.latch = createCircuitLatch(level);
     state.score = startingScore;
+    effects.triggerTransition(`LEVEL ${level}`);
     hudScore.textContent = String(Math.floor(state.score));
     hudLevel.textContent = `LVL ${state.level}`;
     menu.saveProgress({ level: state.level, score: state.score });
@@ -154,7 +158,12 @@ function bootstrap() {
 
     const move = input.getMoveVector();
     const interactPressed = input.consumeInteract();
-    if (interactPressed) audio.playInteract();
+    if (interactPressed) {
+      audio.playInteract();
+      effects.emitBurst(state.player.x, state.player.y, "#f5c156", 12, 110);
+      effects.emitRing(state.player.x, state.player.y, "#f5c156", 68);
+    }
+    effects.update(dt);
     updatePlayer(state.player, move, dt, {
       running: input.isRunning(),
       interactPressed,
@@ -178,6 +187,8 @@ function bootstrap() {
       state.latch._scored = true;
       state.score += 250;
       audio.playLevelComplete();
+      effects.emitBurst(state.latch.x, state.latch.y, "#72f5b4", 24, 170);
+      effects.emitRing(state.latch.x, state.latch.y, "#72f5b4", 120);
       const isFinalLevel = state.level >= TOTAL_LEVELS;
       const nextUnlock = Math.min(TOTAL_LEVELS, state.level + 1);
       menu.saveProgress({ level: state.level, score: state.score, unlockedLevel: nextUnlock });

@@ -37,6 +37,7 @@ export class Renderer {
     drawCircuitLatch(ctx, state.latch, profile, state.time);
     this._drawWorldBounds(ctx, profile);
     this._drawPlayer(ctx, state.player, state.zone, profile);
+    if (state.effects) state.effects.draw(ctx);
     this._drawTemperatureGauge(ctx, state.player);
     this._drawObjectives(ctx, state.objectives);
     this._drawDebugInfo(ctx, state, profile);

@@ -3,6 +3,7 @@ import { getEnvironmentProfile } from "../world/environments.js";
 import { ObservatoryRenderer } from "./observatory.js";
 import { drawExplorer } from "./playerRenderer.js";
 import { drawBimetallicNetwork } from "./bimetallicRenderer.js";
+import { drawDynamicLighting } from "./lightingRenderer.js";
 
 /**
  * Modular 2D Canvas renderer for UMBRA-PENUMBRA.
@@ -27,6 +28,7 @@ export class Renderer {
     this.rc.beginWorld();
     this.observatory.drawBackdrop(ctx, profile, state.time);
     this.observatory.drawArchitecture(ctx, profile, state.time);
+    drawDynamicLighting(ctx, state.eclipse, profile, state.time);
     this._drawEclipse(ctx, state.eclipse, state.time, profile);
     drawBimetallicNetwork(ctx, state.network, profile, state.time);
     this._drawWorldBounds(ctx, profile);

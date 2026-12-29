@@ -133,7 +133,7 @@ function bootstrap() {
       interactPressed,
     });
 
-    updateBimetallicNetwork(state.network, state.player, state.eclipse, dt, interactPressed);
+    updateBimetallicNetwork(state.network, state.player, state.eclipse, dt, interactPressed, state.time);
 
     state.zone = detectZone(state.player, state.eclipse);
     if (state.zone === "PENUMBRA") {

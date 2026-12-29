@@ -1,4 +1,5 @@
 import { CONFIG } from "../core/config.js";
+import { getLightingAtPoint } from "./lighting.js";
 
 /**
  * Creates the bimetallic network layout for each of the 5 game levels.
@@ -70,19 +71,17 @@ export function createBimetallicNetwork(level = 1) {
  * Updates thermal bending, player interaction pulses, alignment,
  * and network activation/connection validation.
  */
-export function updateBimetallicNetwork(network, player, eclipse, dt, interactPressed) {
+export function updateBimetallicNetwork(network, player, eclipse, dt, interactPressed, time = 0) {
   if (!network || !Array.isArray(network.nodes)) return;
 
   const nodeMap = new Map(network.nodes.map((n) => [n.id, n]));
 
   for (const node of network.nodes) {
-    // Ambient thermal drift from eclipse position
-    const distEclipse = Math.hypot(node.x - eclipse.x, node.y - eclipse.y);
-    if (distEclipse <= eclipse.umbraRadius) {
-      node.temperature = Math.max(0, node.temperature - dt * 5.5); // Cooling in umbra
-    } else if (distEclipse > eclipse.penumbraRadius) {
-      node.temperature = Math.min(100, node.temperature + dt * 5.5); // Heating in corona
-    }
+    // Dynamic eclipse lighting drives temperature directly
+    const light = getLightingAtPoint(node.x, node.y, eclipse, time);
+    node.lightZone = light.zone;
+    node.lightIntensity = light.intensity;
+    node.temperature = Math.max(0, Math.min(100, node.temperature + light.thermalDelta * dt));
 
     // Check player proximity
     const distPlayer = Math.hypot(player.x - node.x, player.y - node.y);

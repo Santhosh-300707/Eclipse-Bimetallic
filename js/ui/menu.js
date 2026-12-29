@@ -1,0 +1,182 @@
+const SAVE_KEY = "umbra_penumbra_save_v1";
+const SETTINGS_KEY = "umbra_penumbra_settings_v1";
+
+/**
+ * Manages main menu navigation, sub-panels, level selection, and settings persistence.
+ */
+export class MenuController {
+  constructor({ onNewGame, onContinue, onLaunchLevel, onSettingsChange }) {
+    this.onNewGame = onNewGame;
+    this.onContinue = onContinue;
+    this.onLaunchLevel = onLaunchLevel;
+    this.onSettingsChange = onSettingsChange;
+
+    this.activePanel = "home";
+    this.selectedLevel = 1;
+
+    this.panels = {
+      home: document.getElementById("menu-home"),
+      levels: document.getElementById("menu-levels"),
+      howToPlay: document.getElementById("menu-how-to-play"),
+      settings: document.getElementById("menu-settings"),
+      credits: document.getElementById("menu-credits"),
+    };
+
+    this.btnNewGame = document.getElementById("btn-new-game");
+    this.btnContinue = document.getElementById("btn-continue");
+    this.continueMeta = document.getElementById("continue-meta");
+    this.btnLevelSelect = document.getElementById("btn-level-select");
+    this.btnHowToPlay = document.getElementById("btn-how-to-play");
+    this.btnSettings = document.getElementById("btn-settings");
+    this.btnCredits = document.getElementById("btn-credits");
+    this.btnLaunchLevel = document.getElementById("btn-launch-level");
+    this.btnClearSave = document.getElementById("btn-clear-save");
+    this.levelCards = Array.from(document.querySelectorAll(".level-card"));
+    this.backButtons = Array.from(document.querySelectorAll("[data-back]"));
+
+    this.settingSfx = document.getElementById("setting-sfx");
+    this.settingMusic = document.getElementById("setting-music");
+    this.settingDebug = document.getElementById("setting-debug");
+
+    this.settings = this.loadSettings();
+    this._bindEvents();
+    this.syncSettingsUI();
+    this.refreshSaveState();
+  }
+
+  _bindEvents() {
+    this.btnNewGame.addEventListener("click", () => {
+      this.onNewGame(1);
+    });
+
+    this.btnContinue.addEventListener("click", () => {
+      const save = this.loadSave();
+      if (save) {
+        this.onContinue(save);
+      }
+    });
+
+    this.btnLevelSelect.addEventListener("click", () => this.showPanel("levels"));
+    this.btnHowToPlay.addEventListener("click", () => this.showPanel("howToPlay"));
+    this.btnSettings.addEventListener("click", () => this.showPanel("settings"));
+    this.btnCredits.addEventListener("click", () => this.showPanel("credits"));
+
+    this.backButtons.forEach((btn) => {
+      btn.addEventListener("click", () => this.showPanel(btn.dataset.back || "home"));
+    });
+
+    this.levelCards.forEach((card) => {
+      card.addEventListener("click", () => {
+        const level = Number(card.dataset.level) || 1;
+        this.selectedLevel = level;
+        this.levelCards.forEach((c) => c.classList.toggle("selected", c === card));
+      });
+    });
+
+    this.btnLaunchLevel.addEventListener("click", () => {
+      this.onLaunchLevel(this.selectedLevel);
+    });
+
+    const handleSettingInput = () => {
+      this.settings = {
+        sfx: Boolean(this.settingSfx.checked),
+        music: Boolean(this.settingMusic.checked),
+        showDebug: Boolean(this.settingDebug.checked),
+      };
+      this.saveSettings(this.settings);
+      if (typeof this.onSettingsChange === "function") {
+        this.onSettingsChange(this.settings);
+      }
+    };
+
+    this.settingSfx.addEventListener("change", handleSettingInput);
+    this.settingMusic.addEventListener("change", handleSettingInput);
+    this.settingDebug.addEventListener("change", handleSettingInput);
+
+    this.btnClearSave.addEventListener("click", () => {
+      this.clearSave();
+      this.refreshSaveState();
+    });
+  }
+
+  showPanel(name) {
+    if (!this.panels[name]) return;
+    this.activePanel = name;
+    Object.entries(this.panels).forEach(([key, el]) => {
+      el.classList.toggle("active", key === name);
+    });
+  }
+
+  /**
+   * Handles Escape while in the menu; returns true if it navigated back from a sub-panel.
+   */
+  handleBack() {
+    if (this.activePanel !== "home") {
+      this.showPanel("home");
+      return true;
+    }
+    return false;
+  }
+
+  loadSave() {
+    try {
+      const raw = localStorage.getItem(SAVE_KEY);
+      return raw ? JSON.parse(raw) : null;
+    } catch {
+      return null;
+    }
+  }
+
+  saveProgress({ level, score }) {
+    try {
+      const payload = { level, score: Math.floor(score), updatedAt: Date.now() };
+      localStorage.setItem(SAVE_KEY, JSON.stringify(payload));
+      this.refreshSaveState();
+    } catch {
+      // Ignore storage quota or private browsing errors
+    }
+  }
+
+  clearSave() {
+    try {
+      localStorage.removeItem(SAVE_KEY);
+    } catch {
+      // Ignore storage errors
+    }
+  }
+
+  refreshSaveState() {
+    const save = this.loadSave();
+    if (save && Number.isFinite(save.level)) {
+      this.btnContinue.disabled = false;
+      this.continueMeta.textContent = `LVL ${save.level} • ${Math.floor(save.score || 0)}`;
+    } else {
+      this.btnContinue.disabled = true;
+      this.continueMeta.textContent = "NO SAVE";
+    }
+  }
+
+  loadSettings() {
+    const defaults = { sfx: true, music: true, showDebug: true };
+    try {
+      const raw = localStorage.getItem(SETTINGS_KEY);
+      return raw ? { ...defaults, ...JSON.parse(raw) } : defaults;
+    } catch {
+      return defaults;
+    }
+  }
+
+  saveSettings(settings) {
+    try {
+      localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+    } catch {
+      // Ignore storage errors
+    }
+  }
+
+  syncSettingsUI() {
+    this.settingSfx.checked = this.settings.sfx;
+    this.settingMusic.checked = this.settings.music;
+    this.settingDebug.checked = this.settings.showDebug;
+  }
+}

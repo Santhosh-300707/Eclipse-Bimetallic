@@ -10,7 +10,7 @@
   <div id="game-shell">
     <canvas id="game-canvas" aria-label="UMBRA-PENUMBRA game canvas"></canvas>
 
-    <!-- Minimal HUD overlay (updated by state/renderer) -->
+    <!-- In-Game HUD -->
     <header id="hud" class="hud hidden" aria-hidden="true">
       <div class="hud-group">
         <span class="hud-label">PHASE</span>
@@ -21,24 +21,166 @@
         <span id="hud-score" class="hud-value">0</span>
       </div>
       <div class="hud-group hud-right">
+        <span id="hud-level" class="hud-level-badge">LVL 1</span>
         <button id="btn-pause" class="hud-btn" type="button" aria-label="Pause game">II</button>
       </div>
     </header>
 
-    <!-- Menu Overlay -->
-    <section id="overlay-menu" class="overlay visible" aria-label="Title screen">
-      <div class="overlay-card">
+    <!-- Main Menu Overlay -->
+    <section id="overlay-menu" class="overlay visible" aria-label="Main menu">
+      <div class="menu-ambient-glow"></div>
+
+      <!-- Primary Menu Screen -->
+      <div id="menu-home" class="overlay-card menu-panel active">
         <p class="eyebrow">ECLIPSE BIMETALLIC</p>
         <h1 class="title">
           <span class="title-umbra">UMBRA</span>
-          <span class="title-sep">–</span>
+          <span class="title-sep">✦</span>
           <span class="title-penumbra">PENUMBRA</span>
         </h1>
         <p class="subtitle">Navigate the shifting boundary between shadow and light.</p>
-        <div class="actions">
-          <button id="btn-start" class="btn btn-primary" type="button">PLAY</button>
+
+        <nav class="menu-nav" aria-label="Primary navigation">
+          <button id="btn-new-game" class="menu-btn menu-btn-primary" type="button">
+            <span class="menu-btn-label">NEW GAME</span>
+            <span class="menu-btn-arrow">→</span>
+          </button>
+          <button id="btn-continue" class="menu-btn" type="button">
+            <span class="menu-btn-label">CONTINUE</span>
+            <span id="continue-meta" class="menu-btn-meta">NO SAVE</span>
+          </button>
+          <button id="btn-level-select" class="menu-btn" type="button">
+            <span class="menu-btn-label">LEVEL SELECT</span>
+            <span class="menu-btn-arrow">›</span>
+          </button>
+          <button id="btn-how-to-play" class="menu-btn" type="button">
+            <span class="menu-btn-label">HOW TO PLAY</span>
+            <span class="menu-btn-arrow">›</span>
+          </button>
+          <button id="btn-settings" class="menu-btn" type="button">
+            <span class="menu-btn-label">SETTINGS</span>
+            <span class="menu-btn-arrow">›</span>
+          </button>
+          <button id="btn-credits" class="menu-btn" type="button">
+            <span class="menu-btn-label">CREDITS</span>
+            <span class="menu-btn-arrow">›</span>
+          </button>
+        </nav>
+
+        <p class="controls-hint">Phase 02 &nbsp;•&nbsp; Press ESC inside any panel to return</p>
+      </div>
+
+      <!-- Level Select Panel -->
+      <div id="menu-levels" class="overlay-card menu-panel wide" aria-label="Level select">
+        <div class="panel-header">
+          <button class="back-btn" data-back="home" type="button">← BACK</button>
+          <h2 class="panel-title">LEVEL SELECT</h2>
+          <span class="panel-spacer"></span>
         </div>
-        <p class="controls-hint">WASD / Arrow Keys to move &nbsp;•&nbsp; P / Esc to pause &nbsp;•&nbsp; R to reset</p>
+        <div id="level-grid" class="level-grid">
+          <button class="level-card selected" data-level="1" type="button">
+            <span class="level-num">01</span>
+            <span class="level-name">FIRST LIGHT</span>
+            <span class="level-tag">PENUMBRA</span>
+          </button>
+          <button class="level-card" data-level="2" type="button">
+            <span class="level-num">02</span>
+            <span class="level-name">TWIN SHADOW</span>
+            <span class="level-tag">UMBRA</span>
+          </button>
+          <button class="level-card" data-level="3" type="button">
+            <span class="level-num">03</span>
+            <span class="level-name">SOLAR DRIFT</span>
+            <span class="level-tag">CORONA</span>
+          </button>
+          <button class="level-card" data-level="4" type="button">
+            <span class="level-num">04</span>
+            <span class="level-name">BIMETAL GATE</span>
+            <span class="level-tag">ECLIPSE</span>
+          </button>
+        </div>
+        <div class="actions">
+          <button id="btn-launch-level" class="btn btn-primary" type="button">LAUNCH LEVEL</button>
+        </div>
+      </div>
+
+      <!-- How to Play Panel -->
+      <div id="menu-how-to-play" class="overlay-card menu-panel" aria-label="How to play">
+        <div class="panel-header">
+          <button class="back-btn" data-back="home" type="button">← BACK</button>
+          <h2 class="panel-title">HOW TO PLAY</h2>
+          <span class="panel-spacer"></span>
+        </div>
+        <div class="info-list">
+          <div class="info-item">
+            <span class="info-key">WASD / ARROWS</span>
+            <span class="info-desc">Move your bimetallic core through the eclipse field.</span>
+          </div>
+          <div class="info-item">
+            <span class="info-key">PENUMBRA ZONE</span>
+            <span class="info-desc">Stay inside the glowing middle ring to accumulate score.</span>
+          </div>
+          <div class="info-item">
+            <span class="info-key">UMBRA / CORONA</span>
+            <span class="info-desc">Watch the shifting boundary as the eclipse drifts in space.</span>
+          </div>
+          <div class="info-item">
+            <span class="info-key">P / ESC</span>
+            <span class="info-desc">Pause the game or navigate back to the main menu.</span>
+          </div>
+          <div class="info-item">
+            <span class="info-key">R</span>
+            <span class="info-desc">Quickly restart the current level.</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Settings Panel -->
+      <div id="menu-settings" class="overlay-card menu-panel" aria-label="Settings">
+        <div class="panel-header">
+          <button class="back-btn" data-back="home" type="button">← BACK</button>
+          <h2 class="panel-title">SETTINGS</h2>
+          <span class="panel-spacer"></span>
+        </div>
+        <div class="settings-list">
+          <label class="setting-row">
+            <span class="setting-label">Sound Effects</span>
+            <input id="setting-sfx" type="checkbox" checked />
+            <span class="toggle-track"><span class="toggle-thumb"></span></span>
+          </label>
+          <label class="setting-row">
+            <span class="setting-label">Ambient Music</span>
+            <input id="setting-music" type="checkbox" checked />
+            <span class="toggle-track"><span class="toggle-thumb"></span></span>
+          </label>
+          <label class="setting-row">
+            <span class="setting-label">Show Debug Info (FPS)</span>
+            <input id="setting-debug" type="checkbox" checked />
+            <span class="toggle-track"><span class="toggle-thumb"></span></span>
+          </label>
+        </div>
+        <div class="actions settings-actions">
+          <button id="btn-clear-save" class="btn btn-secondary" type="button">RESET SAVE DATA</button>
+        </div>
+      </div>
+
+      <!-- Credits Panel -->
+      <div id="menu-credits" class="overlay-card menu-panel" aria-label="Credits">
+        <div class="panel-header">
+          <button class="back-btn" data-back="home" type="button">← BACK</button>
+          <h2 class="panel-title">CREDITS</h2>
+          <span class="panel-spacer"></span>
+        </div>
+        <div class="credits-block">
+          <p class="credits-role">CONCEPT &amp; DEVELOPMENT</p>
+          <p class="credits-name">Eclipse Bimetallic Team</p>
+          <div class="credits-divider"></div>
+          <p class="credits-role">ENGINE &amp; RENDERING</p>
+          <p class="credits-name">HTML5 Canvas • Vanilla ES Modules</p>
+          <div class="credits-divider"></div>
+          <p class="credits-role">VERSION</p>
+          <p class="credits-name">UMBRA–PENUMBRA v0.2 (Phase 02)</p>
+        </div>
       </div>
     </section>
 
@@ -49,6 +191,7 @@
         <div class="actions">
           <button id="btn-resume" class="btn btn-primary" type="button">RESUME</button>
           <button id="btn-restart" class="btn btn-secondary" type="button">RESTART</button>
+          <button id="btn-main-menu" class="btn btn-secondary" type="button">MAIN MENU</button>
         </div>
       </div>
     </section>

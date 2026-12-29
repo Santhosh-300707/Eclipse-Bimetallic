@@ -5,6 +5,7 @@ import { InputHandler } from "./core/input.js";
 import { ResponsiveCanvas } from "./render/canvas.js";
 import { Renderer } from "./render/renderer.js";
 import { updatePlayer } from "./entities/player.js";
+import { MenuController } from "./ui/menu.js";
 
 /**
  * Determines which eclipse zone the player currently occupies.
@@ -29,15 +30,17 @@ function bootstrap() {
   const hud = document.getElementById("hud");
   const hudPhase = document.getElementById("hud-phase");
   const hudScore = document.getElementById("hud-score");
+  const hudLevel = document.getElementById("hud-level");
   const overlayMenu = document.getElementById("overlay-menu");
   const overlayPause = document.getElementById("overlay-pause");
-  const btnStart = document.getElementById("btn-start");
   const btnPause = document.getElementById("btn-pause");
   const btnResume = document.getElementById("btn-resume");
   const btnRestart = document.getElementById("btn-restart");
+  const btnMainMenu = document.getElementById("btn-main-menu");
 
   // Core modules
   const state = createInitialState();
+  state.level = 1;
   const responsiveCanvas = new ResponsiveCanvas(canvasEl);
   const renderer = new Renderer(responsiveCanvas);
   const input = new InputHandler(canvasEl);
@@ -50,33 +53,63 @@ function bootstrap() {
     overlayPause.classList.toggle("visible", isPaused);
     hud.classList.toggle("hidden", inMenu);
     hud.setAttribute("aria-hidden", String(inMenu));
+    hudLevel.textContent = `LVL ${state.level}`;
   }
 
-  function startGame() {
+  function startLevel(level = 1, startingScore = 0) {
+    state.level = level;
     resetRunState(state, GAME_MODES.PLAYING);
+    state.score = startingScore;
+    hudScore.textContent = String(Math.floor(state.score));
+    hudLevel.textContent = `LVL ${state.level}`;
+    menu.saveProgress({ level: state.level, score: state.score });
     syncUI(state.mode);
+  }
+
+  function returnToMenu() {
+    menu.saveProgress({ level: state.level, score: state.score });
+    menu.showPanel("home");
+    setGameMode(state, GAME_MODES.MENU, syncUI);
   }
 
   function togglePause() {
     if (state.mode === GAME_MODES.PLAYING) {
+      menu.saveProgress({ level: state.level, score: state.score });
       setGameMode(state, GAME_MODES.PAUSED, syncUI);
     } else if (state.mode === GAME_MODES.PAUSED) {
       setGameMode(state, GAME_MODES.PLAYING, syncUI);
     }
   }
 
-  // Wire UI buttons
-  btnStart.addEventListener("click", startGame);
+  const menu = new MenuController({
+    onNewGame: (level) => startLevel(level, 0),
+    onContinue: (save) => startLevel(save.level || 1, save.score || 0),
+    onLaunchLevel: (level) => startLevel(level, 0),
+    onSettingsChange: (settings) => {
+      state.debug.showInfo = settings.showDebug;
+    },
+  });
+
+  state.debug.showInfo = menu.settings.showDebug;
+
+  // Wire pause overlay buttons
   btnPause.addEventListener("click", togglePause);
   btnResume.addEventListener("click", () => setGameMode(state, GAME_MODES.PLAYING, syncUI));
-  btnRestart.addEventListener("click", startGame);
+  btnRestart.addEventListener("click", () => startLevel(state.level, 0));
+  btnMainMenu.addEventListener("click", returnToMenu);
 
   // Wire keyboard actions
-  input.onAction("Escape", togglePause);
+  input.onAction("Escape", () => {
+    if (state.mode === GAME_MODES.MENU) {
+      menu.handleBack();
+    } else {
+      togglePause();
+    }
+  });
   input.onAction("KeyP", togglePause);
   input.onAction("KeyR", () => {
     if (state.mode === GAME_MODES.PLAYING || state.mode === GAME_MODES.PAUSED) {
-      startGame();
+      startLevel(state.level, 0);
     }
   });
 
@@ -84,7 +117,6 @@ function bootstrap() {
   function update(dt) {
     state.time += dt;
 
-    // Gentle eclipse drift so the world feels alive even on the menu screen
     state.eclipse.x =
       CONFIG.WORLD.WIDTH * 0.5 + Math.cos(state.time * CONFIG.ECLIPSE.DRIFT_SPEED) * CONFIG.ECLIPSE.DRIFT_AMPLITUDE;
     state.eclipse.y =
@@ -104,12 +136,10 @@ function bootstrap() {
     hudScore.textContent = String(Math.floor(state.score));
   }
 
-  // Render frame
   function render() {
     renderer.render(state);
   }
 
-  // Attach listeners & start loop
   responsiveCanvas.attach();
   input.attach();
   syncUI(state.mode);

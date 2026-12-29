@@ -11,6 +11,7 @@ import { updatePlayerTemperature } from "./world/temperature.js";
 import { createCircuitLatch, updateCircuitLatch, LATCH_STATES } from "./world/latch.js";
 import { evaluateObjectives, TOTAL_LEVELS } from "./world/objectives.js";
 import { createPuzzleObjects, updatePuzzleObjects } from "./world/puzzleObjects.js";
+import { evaluateAdvancedPuzzle } from "./world/advancedPuzzles.js";
 
 /**
  * Determines which eclipse zone the player currently occupies.
@@ -159,7 +160,14 @@ function bootstrap() {
     updateBimetallicNetwork(state.network, state.player, state.eclipse, dt, interactPressed, state.time);
     updateCircuitLatch(state.latch, state.player, state.network, state.eclipse, dt, interactPressed, state.time);
 
-    state.objectives = evaluateObjectives(state.level, state.network, state.latch);
+    state.advancedPuzzle = evaluateAdvancedPuzzle(
+      state.level,
+      state.player,
+      state.network,
+      state.puzzleObjects,
+      state.latch
+    );
+    state.objectives = evaluateObjectives(state.level, state.network, state.latch, state.advancedPuzzle);
 
     if (state.latch && state.latch.state === LATCH_STATES.ACTIVATED && !state.latch._scored) {
       state.latch._scored = true;

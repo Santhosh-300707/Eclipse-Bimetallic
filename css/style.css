@@ -594,12 +594,56 @@ body {
   letter-spacing: 0.06em;
 }
 
+/* Phase 18: Branding, Accessibility & Responsive Polish */
+button:focus-visible,
+input:focus-visible {
+  outline: 2px solid var(--accent-gold);
+  outline-offset: 2px;
+}
+
+.menu-btn,
+.btn,
+.hud-btn,
+.back-btn,
+.level-card {
+  -webkit-tap-highlight-color: transparent;
+}
+
+@media (max-width: 640px) {
+  .hud {
+    padding: 12px 14px;
+  }
+
+  .hud-value {
+    font-size: 0.92rem;
+  }
+
+  .title {
+    font-size: clamp(1.5rem, 7vw, 2.2rem);
+    letter-spacing: 0.1em;
+  }
+
+  .overlay-card,
+  .overlay-card.wide {
+    padding: 24px 18px;
+    border-radius: 16px;
+  }
+}
+
 @media (max-width: 480px) {
   .overlay-card {
-    padding: 28px 20px;
+    padding: 22px 16px;
   }
 
   .level-grid {
     grid-template-columns: 1fr;
+  }
+
+  .actions {
+    flex-direction: column;
+  }
+
+  .actions .btn {
+    width: 100%;
   }
 }

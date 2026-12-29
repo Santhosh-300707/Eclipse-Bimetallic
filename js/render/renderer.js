@@ -1,6 +1,7 @@
 import { CONFIG } from "../core/config.js";
 import { getEnvironmentProfile } from "../world/environments.js";
 import { ObservatoryRenderer } from "./observatory.js";
+import { drawExplorer } from "./playerRenderer.js";
 
 /**
  * Modular 2D Canvas renderer for UMBRA-PENUMBRA.
@@ -80,31 +81,7 @@ export class Renderer {
   }
 
   _drawPlayer(ctx, player, zone, profile) {
-    const colorMap = {
-      UMBRA: "#e6eeff",
-      PENUMBRA: profile.accent,
-      CORONA: "#ffd36e",
-    };
-    const coreColor = colorMap[zone] || profile.accent;
-
-    // Soft halo
-    ctx.fillStyle = `${coreColor}33`;
-    ctx.beginPath();
-    ctx.arc(player.x, player.y, player.radius * 1.75, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Bimetallic body
-    ctx.fillStyle = coreColor;
-    ctx.beginPath();
-    ctx.arc(player.x, player.y, player.radius, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Inner rim
-    ctx.strokeStyle = "#060812";
-    ctx.lineWidth = 2.5;
-    ctx.beginPath();
-    ctx.arc(player.x, player.y, player.radius * 0.56, 0, Math.PI * 2);
-    ctx.stroke();
+    drawExplorer(ctx, player, zone, profile);
   }
 
   _drawDebugInfo(ctx, state, profile) {
@@ -112,7 +89,7 @@ export class Renderer {
     ctx.fillStyle = "rgba(240, 245, 255, 0.55)";
     ctx.font = '12px "Segoe UI", system-ui, sans-serif';
     ctx.fillText(
-      `FPS: ${state.debug.fps}  |  LVL ${state.level}: ${profile.name}  |  ZONE: ${state.zone}  |  MODE: ${state.mode}`,
+      `FPS: ${state.debug.fps}  |  LVL ${state.level}: ${profile.name}  |  ZONE: ${state.zone}  |  ANIM: ${state.player.animState || "idle"}  |  MODE: ${state.mode}`,
       18,
       CONFIG.WORLD.HEIGHT - 16
     );

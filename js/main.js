@@ -125,7 +125,10 @@ function bootstrap() {
     if (state.mode !== GAME_MODES.PLAYING) return;
 
     const move = input.getMoveVector();
-    updatePlayer(state.player, move, dt);
+    updatePlayer(state.player, move, dt, {
+      running: input.isRunning(),
+      interactPressed: input.isInteracting(),
+    });
 
     state.zone = detectZone(state.player, state.eclipse);
     if (state.zone === "PENUMBRA") {

@@ -67,6 +67,20 @@ export class InputHandler {
     return { x, y };
   }
 
+  /**
+   * Returns true when Shift is held to run.
+   */
+  isRunning() {
+    return this.keys.has("ShiftLeft") || this.keys.has("ShiftRight");
+  }
+
+  /**
+   * Returns true when E or Space is pressed to interact.
+   */
+  isInteracting() {
+    return this.keys.has("KeyE") || this.keys.has("Space");
+  }
+
   _onKeyDown(event) {
     if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space"].includes(event.code)) {
       event.preventDefault();

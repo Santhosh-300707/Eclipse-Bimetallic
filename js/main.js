@@ -125,16 +125,23 @@ function bootstrap() {
   btnRestart.addEventListener("click", () => startLevel(state.level, 0));
   if (btnPauseSettings) {
     btnPauseSettings.addEventListener("click", () => {
+      state.settingsFromPause = true;
       menu.showPanel("settings");
-      overlayPause.classList.remove("visible");
       overlayMenu.classList.add("visible");
-      state._settingsFromPause = true;
+      overlayPause.classList.remove("visible");
     });
   }
-  btnMainMenu.addEventListener("click", () => {
-    state._settingsFromPause = false;
-    returnToMenu();
-  });
+  const settingsBackBtn = document.querySelector("#menu-settings [data-back]");
+  if (settingsBackBtn) {
+    settingsBackBtn.addEventListener("click", () => {
+      if (state.settingsFromPause) {
+        state.settingsFromPause = false;
+        overlayMenu.classList.remove("visible");
+        overlayPause.classList.add("visible");
+      }
+    });
+  }
+  btnMainMenu.addEventListener("click", returnToMenu);
   btnNextLevel.addEventListener("click", () => {
     const next = Math.min(TOTAL_LEVELS, state.level + 1);
     startLevel(next, 0);
@@ -144,13 +151,12 @@ function bootstrap() {
 
   // Wire keyboard actions
   input.onAction("Escape", () => {
-    if (state._settingsFromPause) {
-      state._settingsFromPause = false;
+    if (state.settingsFromPause) {
+      state.settingsFromPause = false;
       overlayMenu.classList.remove("visible");
       overlayPause.classList.add("visible");
-      return;
-    }
-    if (state.mode === GAME_MODES.MENU) {
+      menu.showPanel("home");
+    } else if (state.mode === GAME_MODES.MENU) {
       menu.handleBack();
     } else {
       togglePause();

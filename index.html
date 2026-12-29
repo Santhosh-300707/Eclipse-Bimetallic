@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>UMBRA–PENUMBRA | Eclipse Bimetallic</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div id="game-shell">
+    <canvas id="game-canvas" aria-label="UMBRA-PENUMBRA game canvas"></canvas>
+
+    <!-- Minimal HUD overlay (updated by state/renderer) -->
+    <header id="hud" class="hud hidden" aria-hidden="true">
+      <div class="hud-group">
+        <span class="hud-label">PHASE</span>
+        <span id="hud-phase" class="hud-value">PENUMBRA</span>
+      </div>
+      <div class="hud-group hud-center">
+        <span class="hud-label">SCORE</span>
+        <span id="hud-score" class="hud-value">0</span>
+      </div>
+      <div class="hud-group hud-right">
+        <button id="btn-pause" class="hud-btn" type="button" aria-label="Pause game">II</button>
+      </div>
+    </header>
+
+    <!-- Menu Overlay -->
+    <section id="overlay-menu" class="overlay visible" aria-label="Title screen">
+      <div class="overlay-card">
+        <p class="eyebrow">ECLIPSE BIMETALLIC</p>
+        <h1 class="title">
+          <span class="title-umbra">UMBRA</span>
+          <span class="title-sep">–</span>
+          <span class="title-penumbra">PENUMBRA</span>
+        </h1>
+        <p class="subtitle">Navigate the shifting boundary between shadow and light.</p>
+        <div class="actions">
+          <button id="btn-start" class="btn btn-primary" type="button">PLAY</button>
+        </div>
+        <p class="controls-hint">WASD / Arrow Keys to move &nbsp;•&nbsp; P / Esc to pause &nbsp;•&nbsp; R to reset</p>
+      </div>
+    </section>
+
+    <!-- Pause Overlay -->
+    <section id="overlay-pause" class="overlay" aria-label="Pause menu">
+      <div class="overlay-card compact">
+        <h2 class="overlay-title">PAUSED</h2>
+        <div class="actions">
+          <button id="btn-resume" class="btn btn-primary" type="button">RESUME</button>
+          <button id="btn-restart" class="btn btn-secondary" type="button">RESTART</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

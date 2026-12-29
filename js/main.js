@@ -51,6 +51,7 @@ function bootstrap() {
   const btnPause = document.getElementById("btn-pause");
   const btnResume = document.getElementById("btn-resume");
   const btnRestart = document.getElementById("btn-restart");
+  const btnPauseSettings = document.getElementById("btn-pause-settings");
   const btnMainMenu = document.getElementById("btn-main-menu");
 
   // Core modules
@@ -122,7 +123,18 @@ function bootstrap() {
   btnPause.addEventListener("click", togglePause);
   btnResume.addEventListener("click", () => setGameMode(state, GAME_MODES.PLAYING, syncUI));
   btnRestart.addEventListener("click", () => startLevel(state.level, 0));
-  btnMainMenu.addEventListener("click", returnToMenu);
+  if (btnPauseSettings) {
+    btnPauseSettings.addEventListener("click", () => {
+      menu.showPanel("settings");
+      overlayPause.classList.remove("visible");
+      overlayMenu.classList.add("visible");
+      state._settingsFromPause = true;
+    });
+  }
+  btnMainMenu.addEventListener("click", () => {
+    state._settingsFromPause = false;
+    returnToMenu();
+  });
   btnNextLevel.addEventListener("click", () => {
     const next = Math.min(TOTAL_LEVELS, state.level + 1);
     startLevel(next, 0);
@@ -132,6 +144,12 @@ function bootstrap() {
 
   // Wire keyboard actions
   input.onAction("Escape", () => {
+    if (state._settingsFromPause) {
+      state._settingsFromPause = false;
+      overlayMenu.classList.remove("visible");
+      overlayPause.classList.add("visible");
+      return;
+    }
     if (state.mode === GAME_MODES.MENU) {
       menu.handleBack();
     } else {

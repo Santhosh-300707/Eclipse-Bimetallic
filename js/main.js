@@ -8,6 +8,7 @@ import { updatePlayer } from "./entities/player.js";
 import { MenuController } from "./ui/menu.js";
 import { createBimetallicNetwork, updateBimetallicNetwork } from "./world/bimetallic.js";
 import { updatePlayerTemperature } from "./world/temperature.js";
+import { createCircuitLatch, updateCircuitLatch, LATCH_STATES } from "./world/latch.js";
 
 /**
  * Determines which eclipse zone the player currently occupies.
@@ -62,6 +63,7 @@ function bootstrap() {
     state.level = level;
     resetRunState(state, GAME_MODES.PLAYING);
     state.network = createBimetallicNetwork(level);
+    state.latch = createCircuitLatch(level);
     state.score = startingScore;
     hudScore.textContent = String(Math.floor(state.score));
     hudLevel.textContent = `LVL ${state.level}`;
@@ -136,6 +138,13 @@ function bootstrap() {
 
     updatePlayerTemperature(state.player, state.eclipse, state.level, dt, state.time);
     updateBimetallicNetwork(state.network, state.player, state.eclipse, dt, interactPressed, state.time);
+    updateCircuitLatch(state.latch, state.player, state.network, state.eclipse, dt, interactPressed, state.time);
+
+    if (state.latch && state.latch.state === LATCH_STATES.ACTIVATED && !state.latch._scored) {
+      state.latch._scored = true;
+      state.score += 250;
+      menu.saveProgress({ level: state.level, score: state.score });
+    }
 
     state.zone = detectZone(state.player, state.eclipse);
     if (state.zone === "PENUMBRA") {

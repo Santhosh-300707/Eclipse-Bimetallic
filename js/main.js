@@ -10,6 +10,7 @@ import { createBimetallicNetwork, updateBimetallicNetwork } from "./world/bimeta
 import { updatePlayerTemperature } from "./world/temperature.js";
 import { createCircuitLatch, updateCircuitLatch, LATCH_STATES } from "./world/latch.js";
 import { evaluateObjectives, TOTAL_LEVELS } from "./world/objectives.js";
+import { createPuzzleObjects, updatePuzzleObjects } from "./world/puzzleObjects.js";
 
 /**
  * Determines which eclipse zone the player currently occupies.
@@ -73,6 +74,7 @@ function bootstrap() {
     state.level = level;
     resetRunState(state, GAME_MODES.PLAYING);
     state.network = createBimetallicNetwork(level);
+    state.puzzleObjects = createPuzzleObjects(level);
     state.latch = createCircuitLatch(level);
     state.score = startingScore;
     hudScore.textContent = String(Math.floor(state.score));
@@ -153,6 +155,7 @@ function bootstrap() {
     });
 
     updatePlayerTemperature(state.player, state.eclipse, state.level, dt, state.time);
+    updatePuzzleObjects(state.puzzleObjects, state.player, state.network, dt, interactPressed);
     updateBimetallicNetwork(state.network, state.player, state.eclipse, dt, interactPressed, state.time);
     updateCircuitLatch(state.latch, state.player, state.network, state.eclipse, dt, interactPressed, state.time);
 

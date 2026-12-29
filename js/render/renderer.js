@@ -5,6 +5,7 @@ import { drawExplorer } from "./playerRenderer.js";
 import { drawBimetallicNetwork } from "./bimetallicRenderer.js";
 import { drawDynamicLighting } from "./lightingRenderer.js";
 import { drawCircuitLatch } from "./latchRenderer.js";
+import { drawPuzzleObjects } from "./puzzleRenderer.js";
 
 /**
  * Modular 2D Canvas renderer for UMBRA-PENUMBRA.
@@ -32,6 +33,7 @@ export class Renderer {
     drawDynamicLighting(ctx, state.eclipse, profile, state.time);
     this._drawEclipse(ctx, state.eclipse, state.time, profile);
     drawBimetallicNetwork(ctx, state.network, profile, state.time);
+    drawPuzzleObjects(ctx, state.puzzleObjects, profile, state.time);
     drawCircuitLatch(ctx, state.latch, profile, state.time);
     this._drawWorldBounds(ctx, profile);
     this._drawPlayer(ctx, state.player, state.zone, profile);

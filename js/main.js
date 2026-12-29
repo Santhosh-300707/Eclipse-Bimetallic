@@ -6,6 +6,7 @@ import { ResponsiveCanvas } from "./render/canvas.js";
 import { Renderer } from "./render/renderer.js";
 import { updatePlayer } from "./entities/player.js";
 import { MenuController } from "./ui/menu.js";
+import { createBimetallicNetwork, updateBimetallicNetwork } from "./world/bimetallic.js";
 
 /**
  * Determines which eclipse zone the player currently occupies.
@@ -59,6 +60,7 @@ function bootstrap() {
   function startLevel(level = 1, startingScore = 0) {
     state.level = level;
     resetRunState(state, GAME_MODES.PLAYING);
+    state.network = createBimetallicNetwork(level);
     state.score = startingScore;
     hudScore.textContent = String(Math.floor(state.score));
     hudLevel.textContent = `LVL ${state.level}`;
@@ -125,14 +127,20 @@ function bootstrap() {
     if (state.mode !== GAME_MODES.PLAYING) return;
 
     const move = input.getMoveVector();
+    const interactPressed = input.consumeInteract();
     updatePlayer(state.player, move, dt, {
       running: input.isRunning(),
-      interactPressed: input.consumeInteract(),
+      interactPressed,
     });
+
+    updateBimetallicNetwork(state.network, state.player, state.eclipse, dt, interactPressed);
 
     state.zone = detectZone(state.player, state.eclipse);
     if (state.zone === "PENUMBRA") {
       state.score += dt * 10;
+    }
+    if (state.network && state.network.complete) {
+      state.score += dt * 25;
     }
 
     hudPhase.textContent = state.zone;

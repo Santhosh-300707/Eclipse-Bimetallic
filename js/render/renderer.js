@@ -2,6 +2,7 @@ import { CONFIG } from "../core/config.js";
 import { getEnvironmentProfile } from "../world/environments.js";
 import { ObservatoryRenderer } from "./observatory.js";
 import { drawExplorer } from "./playerRenderer.js";
+import { drawBimetallicNetwork } from "./bimetallicRenderer.js";
 
 /**
  * Modular 2D Canvas renderer for UMBRA-PENUMBRA.
@@ -27,6 +28,7 @@ export class Renderer {
     this.observatory.drawBackdrop(ctx, profile, state.time);
     this.observatory.drawArchitecture(ctx, profile, state.time);
     this._drawEclipse(ctx, state.eclipse, state.time, profile);
+    drawBimetallicNetwork(ctx, state.network, profile, state.time);
     this._drawWorldBounds(ctx, profile);
     this._drawPlayer(ctx, state.player, state.zone, profile);
     this._drawDebugInfo(ctx, state, profile);

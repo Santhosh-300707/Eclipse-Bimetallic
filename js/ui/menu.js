@@ -1,3 +1,5 @@
+import { ACHIEVEMENTS, loadSaveData, writeSaveData } from "../core/saveSystem.js";
+
 const SAVE_KEY = "umbra_penumbra_save_v1";
 const SETTINGS_KEY = "umbra_penumbra_settings_v1";
 
@@ -19,6 +21,7 @@ export class MenuController {
       levels: document.getElementById("menu-levels"),
       howToPlay: document.getElementById("menu-how-to-play"),
       settings: document.getElementById("menu-settings"),
+      achievements: document.getElementById("menu-achievements"),
       credits: document.getElementById("menu-credits"),
     };
 
@@ -28,6 +31,9 @@ export class MenuController {
     this.btnLevelSelect = document.getElementById("btn-level-select");
     this.btnHowToPlay = document.getElementById("btn-how-to-play");
     this.btnSettings = document.getElementById("btn-settings");
+    this.btnAchievements = document.getElementById("btn-achievements");
+    this.achievementsList = document.getElementById("achievements-list");
+    this.statsSummary = document.getElementById("stats-summary");
     this.btnCredits = document.getElementById("btn-credits");
     this.btnLaunchLevel = document.getElementById("btn-launch-level");
     this.btnClearSave = document.getElementById("btn-clear-save");
@@ -61,6 +67,12 @@ export class MenuController {
     this.btnLevelSelect.addEventListener("click", () => this.showPanel("levels"));
     this.btnHowToPlay.addEventListener("click", () => this.showPanel("howToPlay"));
     this.btnSettings.addEventListener("click", () => this.showPanel("settings"));
+    if (this.btnAchievements) {
+      this.btnAchievements.addEventListener("click", () => {
+        this.renderAchievements();
+        this.showPanel("achievements");
+      });
+    }
     this.btnCredits.addEventListener("click", () => this.showPanel("credits"));
 
     this.backButtons.forEach((btn) => {
@@ -126,32 +138,41 @@ export class MenuController {
   }
 
   loadSave() {
-    try {
-      const raw = localStorage.getItem(SAVE_KEY);
-      return raw ? JSON.parse(raw) : null;
-    } catch {
-      return null;
-    }
+    return loadSaveData();
   }
 
-  saveProgress({ level, score, unlockedLevel }) {
-    try {
-      const existing = this.loadSave() || {};
-      const nextUnlocked = Math.max(
-        1,
-        Math.min(5, unlockedLevel || existing.unlockedLevel || level || 1)
-      );
-      const payload = {
-        level,
-        score: Math.floor(score),
-        unlockedLevel: nextUnlocked,
-        updatedAt: Date.now(),
-      };
-      localStorage.setItem(SAVE_KEY, JSON.stringify(payload));
-      this.refreshSaveState();
-    } catch {
-      // Ignore storage quota or private browsing errors
+  saveProgress({ level, score, unlockedLevel, stats, achievements }) {
+    writeSaveData({
+      level,
+      score: Math.floor(score),
+      unlockedLevel,
+      stats,
+      achievements,
+    });
+    this.refreshSaveState();
+  }
+
+  renderAchievements() {
+    if (!this.achievementsList) return;
+    const data = this.loadSave() || {
+      stats: { levelsCompleted: 0, bestScore: 0, totalInteractions: 0 },
+      achievements: [],
+    };
+    const unlockedSet = new Set(data.achievements || []);
+
+    if (this.statsSummary) {
+      const s = data.stats || {};
+      this.statsSummary.textContent =
+        `Levels Cleared: ${s.levelsCompleted || 0}  •  Best Score: ${Math.floor(s.bestScore || 0)}  •  Interactions: ${s.totalInteractions || 0}`;
     }
+
+    this.achievementsList.innerHTML = ACHIEVEMENTS.map((ach) => {
+      const done = unlockedSet.has(ach.id);
+      return `<div class="info-item" style="opacity:${done ? 1 : 0.52}; border-color:${done ? "rgba(114,245,180,0.45)" : ""}">
+        <span class="info-key" style="color:${done ? "#72f5b4" : ""}">${done ? "✓" : "○"} ${ach.title}</span>
+        <span class="info-desc">${ach.desc}</span>
+      </div>`;
+    }).join("");
   }
 
   clearSave() {

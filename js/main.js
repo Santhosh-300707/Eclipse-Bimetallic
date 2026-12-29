@@ -14,6 +14,7 @@ import { createPuzzleObjects, updatePuzzleObjects } from "./world/puzzleObjects.
 import { evaluateAdvancedPuzzle } from "./world/advancedPuzzles.js";
 import { AudioManager } from "./core/audio.js";
 import { EffectsManager } from "./render/effects.js";
+import { loadSaveData, evaluateAchievements } from "./core/saveSystem.js";
 
 /**
  * Determines which eclipse zone the player currently occupies.
@@ -186,6 +187,10 @@ function bootstrap() {
       audio.playInteract();
       effects.emitBurst(state.player.x, state.player.y, "#f5c156", 12, 110);
       effects.emitRing(state.player.x, state.player.y, "#f5c156", 68);
+      const cur = loadSaveData() || { stats: { totalInteractions: 0, levelsCompleted: 0, bestScore: 0, totalScore: 0 }, achievements: [] };
+      const stats = { ...cur.stats, totalInteractions: (cur.stats.totalInteractions || 0) + 1 };
+      const achievements = evaluateAchievements({ ...cur, stats }, { networkComplete: Boolean(state.network?.complete) });
+      menu.saveProgress({ level: state.level, score: state.score, stats, achievements });
     }
     effects.update(dt);
     updatePlayer(state.player, move, dt, {
@@ -215,7 +220,18 @@ function bootstrap() {
       effects.emitRing(state.latch.x, state.latch.y, "#72f5b4", 120);
       const isFinalLevel = state.level >= TOTAL_LEVELS;
       const nextUnlock = Math.min(TOTAL_LEVELS, state.level + 1);
-      menu.saveProgress({ level: state.level, score: state.score, unlockedLevel: nextUnlock });
+      const cur = loadSaveData() || { stats: { totalInteractions: 0, levelsCompleted: 0, bestScore: 0, totalScore: 0 }, achievements: [] };
+      const stats = {
+        ...cur.stats,
+        levelsCompleted: (cur.stats.levelsCompleted || 0) + 1,
+        bestScore: Math.max(cur.stats.bestScore || 0, Math.floor(state.score)),
+        totalScore: (cur.stats.totalScore || 0) + Math.floor(state.score),
+      };
+      const achievements = evaluateAchievements(
+        { ...cur, stats, unlockedLevel: Math.max(cur.unlockedLevel || 1, nextUnlock) },
+        { levelCompleted: state.level, networkComplete: true, allComplete: isFinalLevel }
+      );
+      menu.saveProgress({ level: state.level, score: state.score, unlockedLevel: nextUnlock, stats, achievements });
 
       completeEyebrow.textContent = isFinalLevel ? "ALL 5 LEVELS COMPLETE" : `LEVEL ${state.level} COMPLETE`;
       completeTitle.textContent = isFinalLevel ? "TOTALITY ACHIEVED" : "LEVEL CLEAR";

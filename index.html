@@ -61,6 +61,10 @@
             <span class="menu-btn-label">SETTINGS</span>
             <span class="menu-btn-arrow">›</span>
           </button>
+          <button id="btn-achievements" class="menu-btn" type="button">
+            <span class="menu-btn-label">ACHIEVEMENTS</span>
+            <span class="menu-btn-arrow">›</span>
+          </button>
           <button id="btn-credits" class="menu-btn" type="button">
             <span class="menu-btn-label">CREDITS</span>
             <span class="menu-btn-arrow">›</span>
@@ -176,6 +180,20 @@
         <div class="actions settings-actions">
           <button id="btn-clear-save" class="btn btn-secondary" type="button">RESET SAVE DATA</button>
         </div>
+      </div>
+
+      <!-- Achievements Panel -->
+      <div id="menu-achievements" class="overlay-card menu-panel wide" aria-label="Achievements">
+        <div class="panel-header">
+          <button class="back-btn" data-back="home" type="button">← BACK</button>
+          <h2 class="panel-title">ACHIEVEMENTS</h2>
+          <span class="panel-spacer"></span>
+        </div>
+        <div id="achievements-stats" class="info-item" style="margin-bottom: 14px;">
+          <span class="info-key">STATISTICS</span>
+          <span id="stats-summary" class="info-desc">Levels Cleared: 0 • Best Score: 0 • Interactions: 0</span>
+        </div>
+        <div id="achievements-list" class="info-list"></div>
       </div>
 
       <!-- Credits Panel -->

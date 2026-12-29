@@ -33,6 +33,7 @@ export class Renderer {
     drawBimetallicNetwork(ctx, state.network, profile, state.time);
     this._drawWorldBounds(ctx, profile);
     this._drawPlayer(ctx, state.player, state.zone, profile);
+    this._drawTemperatureGauge(ctx, state.player);
     this._drawDebugInfo(ctx, state, profile);
     this.rc.endWorld();
   }
@@ -86,6 +87,39 @@ export class Renderer {
 
   _drawPlayer(ctx, player, zone, profile) {
     drawExplorer(ctx, player, zone, profile);
+  }
+
+  _drawTemperatureGauge(ctx, player) {
+    const temp = typeof player.temperature === "number" ? player.temperature : 50;
+    const stateLabel = player.tempState || "OPTIMAL";
+    const color = player.tempColor || "#72f5b4";
+
+    const x = 18;
+    const y = CONFIG.WORLD.HEIGHT - 68;
+    const barW = 190;
+    const barH = 10;
+
+    ctx.save();
+    ctx.fillStyle = "rgba(8, 12, 26, 0.78)";
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.16)";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.roundRect(x - 8, y - 22, barW + 16, 44, 10);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = color;
+    ctx.font = 'bold 11px "Segoe UI", system-ui, sans-serif';
+    ctx.fillText(`TEMP: ${Math.round(temp)}°  •  ${stateLabel}`, x, y - 7);
+
+    // Track
+    ctx.fillStyle = "rgba(255, 255, 255, 0.14)";
+    ctx.fillRect(x, y, barW, barH);
+
+    // Fill
+    ctx.fillStyle = color;
+    ctx.fillRect(x, y, barW * (temp / 100), barH);
+    ctx.restore();
   }
 
   _drawDebugInfo(ctx, state, profile) {

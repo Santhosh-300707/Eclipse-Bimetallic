@@ -1,5 +1,6 @@
 import { CONFIG } from "../core/config.js";
 import { getLightingAtPoint } from "./lighting.js";
+import { classifyTempState } from "./temperature.js";
 
 /**
  * Creates the bimetallic network layout for each of the 5 game levels.
@@ -82,6 +83,9 @@ export function updateBimetallicNetwork(network, player, eclipse, dt, interactPr
     node.lightZone = light.zone;
     node.lightIntensity = light.intensity;
     node.temperature = Math.max(0, Math.min(100, node.temperature + light.thermalDelta * dt));
+    const thermal = classifyTempState(node.temperature, light.thermalDelta);
+    node.tempState = thermal.id;
+    node.tempColor = thermal.color;
 
     // Check player proximity
     const distPlayer = Math.hypot(player.x - node.x, player.y - node.y);

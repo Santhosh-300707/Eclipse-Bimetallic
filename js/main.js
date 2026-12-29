@@ -7,6 +7,7 @@ import { Renderer } from "./render/renderer.js";
 import { updatePlayer } from "./entities/player.js";
 import { MenuController } from "./ui/menu.js";
 import { createBimetallicNetwork, updateBimetallicNetwork } from "./world/bimetallic.js";
+import { updatePlayerTemperature } from "./world/temperature.js";
 
 /**
  * Determines which eclipse zone the player currently occupies.
@@ -133,6 +134,7 @@ function bootstrap() {
       interactPressed,
     });
 
+    updatePlayerTemperature(state.player, state.eclipse, state.level, dt, state.time);
     updateBimetallicNetwork(state.network, state.player, state.eclipse, dt, interactPressed, state.time);
 
     state.zone = detectZone(state.player, state.eclipse);
